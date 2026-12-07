@@ -1,0 +1,261 @@
+{
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Memberships",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Memberships": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Members",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Members": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Payments",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Payments": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build reminders",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build reminders": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "If has reminders",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "If has reminders": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send a text message",
+            "type": "main"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Gym - Member Reminders",
+  "nodes": [
+    {
+      "id": "gym-remind-schedule",
+      "name": "Schedule Trigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": 1,
+              "field": "days",
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4
+    },
+    {
+      "id": "gym-remind-memberships",
+      "name": "Get Memberships",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Memberships",
+          "mode": "list",
+          "value": "Memberships"
+        }
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-remind-members",
+      "name": "Get Members",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Members",
+          "mode": "list",
+          "value": "Members"
+        }
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-remind-payments",
+      "name": "Get Payments",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Payments",
+          "mode": "list",
+          "value": "Payments"
+        }
+      },
+      "position": [
+        672,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-remind-build",
+      "name": "Build reminders",
+      "parameters": {
+        "jsCode": "\nfunction field(row, name) {\n  const k = Object.keys(row).find(x => x.toLowerCase() === name.toLowerCase());\n  return k ? row[k] : undefined;\n}\nfunction parseDate(v) {\n  if (!v) return null;\n  const m = String(v).trim().match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/);\n  if (!m) return null;\n  return $now.setZone('Africa/Cairo').set({ day: +m[1], month: +m[2], year: +m[3] }).startOf('day');\n}\nfunction fmt(d) { return d.toFormat('dd-MM-yyyy'); }\n\nconst memberships = $('Get Memberships').all().map(i => i.json);\nconst members = $('Get Members').all().map(i => i.json);\nconst payments = $('Get Payments').all().map(i => i.json);\nconst now = $now.setZone('Africa/Cairo');\nconst today = now.startOf('day');\nfunction byId(id) { return members.find(r => String(field(r, 'MemberID') || '').trim().toUpperCase() === String(id || '').trim().toUpperCase()); }\nconst in3 = [], todayList = [], offer = [], birthdays = [], partials = [];\nfor (const row of memberships) {\n  const status = String(field(row, 'Status') || '').toLowerCase();\n  if (status && status !== 'active') continue;\n  const end = parseDate(field(row, 'EndDate'));\n  if (!end) continue;\n  const daysLeft = Math.round(end.diff(today, 'days').days);\n  const m = byId(field(row, 'MemberID'));\n  const name = m ? String(field(m, 'Name') || '') : String(field(row, 'Name') || '');\n  const phone = m ? String(field(m, 'Phone') || '') : '';\n  const label = (field(row, 'MemberID') || '') + ' — ' + name + ' (' + phone + ') — ' + String(field(row, 'Plan') || '') + ' ينتهي ' + String(field(row, 'EndDate') || '');\n  if (daysLeft === 3) in3.push(label);\n  else if (daysLeft === 0) todayList.push(label);\n  else if (daysLeft === -3) offer.push(label);\n}\nfor (const m of members) {\n  const b = String(field(m, 'Birthday') || '').trim();\n  const bm = b.match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/);\n  if (bm && +bm[1] === now.day && +bm[2] === now.month) birthdays.push(String(field(m, 'MemberID') || '') + ' — ' + String(field(m, 'Name') || '') + ' (' + String(field(m, 'Phone') || '') + ')');\n}\nfor (const p of payments) {\n  const st = String(field(p, 'Status') || '').toLowerCase();\n  const rem = Number(String(field(p, 'RemainingAmount') || '0').replace(/[^0-9.]/g, '')) || 0;\n  if (st !== 'partial' || rem <= 0) continue;\n  const due = parseDate(field(p, 'DueDate'));\n  if (!due) continue;\n  const diff = Math.round(due.diff(today, 'days').days);\n  if (diff <= 1) partials.push(String(field(p, 'MemberID') || '') + ' — متبقي ' + rem + ' جنيه يستحق ' + String(field(p, 'DueDate') || ''));\n}\nconst lines = ['🔔 تذكيرات أعضاء الجيم — ' + now.toFormat('dd-MM-yyyy'), ''];\nif (in3.length) { lines.push('⏰ هيخلص بعد 3 أيام — ابعت تذكير:'); in3.forEach(l => lines.push('• ' + l)); lines.push(''); }\nif (todayList.length) { lines.push('⚠️ هيخلص النهاردة:'); todayList.forEach(l => lines.push('• ' + l)); lines.push(''); }\nif (offer.length) { lines.push('🎁 منتهي من 3 أيام — ابعت عرض تجديد:'); offer.forEach(l => lines.push('• ' + l)); lines.push(''); }\nif (birthdays.length) { lines.push('🎂 عيد ميلاد النهاردة:'); birthdays.forEach(l => lines.push('• ' + l)); lines.push(''); }\nif (partials.length) { lines.push('💰 دفع جزئي مستحق:'); partials.forEach(l => lines.push('• ' + l)); lines.push(''); }\nconst has = in3.length + todayList.length + offer.length + birthdays.length + partials.length > 0;\nif (!has) lines.push('مفيش تذكيرات النهاردة. ✅');\nlines.push('');\nlines.push('ملحوظة V1: الرسائل دي بتوصلك أنت كمالك عشان تبعتها للأعضاء على واتساب/تليفون، لأن رقم تليجرام العضو لسه مش متسجل في شيت Members. لما العضو يبعت أي رسالة للبوت، سجل TelegramChatId بتاعه في الشيت، وبعدها نقدر نبعت له مباشرة.');\nreturn [{ json: { hasReminders: has, message: lines.join('\\n') } }];\n"
+      },
+      "position": [
+        896,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-remind-if",
+      "name": "If has reminders",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "gym-remind-if-c",
+              "leftValue": "={{ $json.hasReminders }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        1120,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4
+    },
+    {
+      "id": "gym-remind-owner",
+      "name": "Send a text message",
+      "parameters": {
+        "additionalFields": {},
+        "chatId": "1198869874",
+        "text": "={{ $json.message }}"
+      },
+      "position": [
+        1344,
+        -80
+      ],
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "eoEBX0hkA5ijfpkm",
+          "name": "prayer reminder"
+        }
+      }
+    }
+  ],
+  "pinData": {}
+}

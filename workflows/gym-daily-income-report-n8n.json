@@ -1,0 +1,132 @@
+{
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Payments",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Payments": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build income report",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build income report": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send a text message",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Gym - Daily Income Report",
+  "nodes": [
+    {
+      "id": "gym-income-schedule",
+      "name": "Schedule Trigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": 1,
+              "field": "days",
+              "triggerAtHour": 21,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4
+    },
+    {
+      "id": "gym-income-payments",
+      "name": "Get Payments",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Payments",
+          "mode": "list",
+          "value": "Payments"
+        }
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-income-build",
+      "name": "Build income report",
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(i => i.json);\nconst now = $now.setZone('Africa/Cairo');\nconst todayStr = now.toFormat('dd-MM-yyyy');\nfunction field(row, name) { const k = Object.keys(row).find(x => x.toLowerCase() === name.toLowerCase()); return k ? row[k] : undefined; }\nfunction num(v) { return Number(String(v || '0').replace(/[^0-9.]/g, '')) || 0; }\nlet todayTotal = 0, todayCount = 0, monthTotal = 0, monthCount = 0;\nconst todayLines = [], partials = [];\nfor (const r of rows) {\n  const d = String(field(r, 'Date') || '');\n  const amt = num(field(r, 'AmountPaid'));\n  const rem = num(field(r, 'RemainingAmount'));\n  const st = String(field(r, 'Status') || '').toLowerCase();\n  if (d === todayStr) { todayTotal += amt; todayCount++; todayLines.push('• ' + String(field(r, 'MemberID') || '') + ' — ' + amt + ' جنيه (' + String(field(r, 'Method') || '') + ')'); }\n  const dm = d.match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/);\n  if (dm && +dm[2] === now.month && +dm[3] === now.year) { monthTotal += amt; monthCount++; }\n  if (st === 'partial' && rem > 0) partials.push('• ' + String(field(r, 'MemberID') || '') + ' — متبقي ' + rem + ' جنيه يستحق ' + String(field(r, 'DueDate') || ''));\n}\nconst lines = ['💰 تقرير دخل الجيم — ' + todayStr, '', '📅 النهاردة: ' + todayTotal + ' جنيه (' + todayCount + ' دفعة)', '📆 الشهر ده (' + now.toFormat('MM-yyyy') + '): ' + monthTotal + ' جنيه (' + monthCount + ' دفعة)', ''];\nif (todayLines.length) { lines.push('تفاصيل النهاردة:'); todayLines.forEach(l => lines.push(l)); lines.push(''); }\nif (partials.length) { lines.push('⚠️ دفع جزئي لسه متبقي:'); partials.forEach(l => lines.push(l)); }\nif (!todayLines.length) lines.push('مفيش دفعات النهاردة.');\nreturn [{ json: { message: lines.join('\\n') } }];\n"
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-income-owner",
+      "name": "Send a text message",
+      "parameters": {
+        "additionalFields": {},
+        "chatId": "1198869874",
+        "text": "={{ $json.message }}"
+      },
+      "position": [
+        672,
+        0
+      ],
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "eoEBX0hkA5ijfpkm",
+          "name": "prayer reminder"
+        }
+      }
+    }
+  ],
+  "pinData": {}
+}

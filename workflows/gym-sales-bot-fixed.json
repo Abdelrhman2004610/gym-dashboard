@@ -1,0 +1,1486 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1424,
+        320
+      ],
+      "id": "6bc8322f-7496-43cd-a598-0db15d8943ea",
+      "name": "Telegram Trigger",
+      "webhookId": "bacb7e12-5c99-472f-9e27-73e03d49db18",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "441e784b-c338-4829-b634-ece2bc2290d1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2cd87119-6567-47e8-aee7-1d2b8ddd2164",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/attend",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "attend"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f7239a1c-7901-4218-bb31-0290950657e5",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.location }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "location"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e096307a-23dd-4242-845c-399a0db73722",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/myleads_joined",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "myleads_joined"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a09eab50-7199-40e0-b6f2-a7e838d4aa87",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/myleads_new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "myleads_new"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "24938047-4c26-40bc-97a3-04cb59898853",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/myleads_contacted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "myleads_contacted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a87cf728-2057-4ed6-8b92-a114d7275d04",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message?.text }}",
+                    "rightValue": "/myleads_interested",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "myleads_interested"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2bc49157-cdec-4deb-8057-f35d4828272b",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.callback_query?.data }}",
+                    "rightValue": "Done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Done"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -704,
+        224
+      ],
+      "id": "0f8da33d-4d8c-4d3f-b446-4b00aa990d2f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 984183654,
+          "mode": "list",
+          "cachedResultName": "team sales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=984183654"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "TelegramChatId",
+              "lookupValue": "={{ $json.message?.chat?.id || $json.callback_query?.message?.chat?.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1232,
+        320
+      ],
+      "id": "56660eff-425e-4a16-93c4-a225709bbcec",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b01460cc-5c64-40ca-b9bc-ab9430663585",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -1024,
+        320
+      ],
+      "id": "8d28b15c-ad89-4fbd-9675-b79edf116dec",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Switch').item.json.TelegramChatId }}",
+        "text": "ابعت موقعك عشان نتأكد إنك في الجيم",
+        "replyMarkup": "replyKeyboard",
+        "replyKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Share Location",
+                    "additionalFields": {
+                      "request_location": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "replyKeyboardOptions": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        -432
+      ],
+      "id": "1dff8fcc-c5ba-4c9e-88af-442a61eb6455",
+      "name": "Send a text message",
+      "webhookId": "6bea9971-bed1-4926-a9b8-4f205dbec3e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 372070988,
+          "mode": "list",
+          "cachedResultName": "Sales Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=372070988"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -64
+      ],
+      "id": "d1f98eba-a693-43d1-926a-0a0d964743b8",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e7dd8fef-3e26-449a-a670-30b698579dc4",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        320,
+        -64
+      ],
+      "id": "9e195a20-31f0-4deb-88b9-fa1fcfa3558b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.ID }}",
+        "text": "تم تسجيل حضورك اليوم بالفعل",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        128
+      ],
+      "id": "1ed2ed35-7541-4e4b-b269-663bf07a4248",
+      "name": "Send a text message1",
+      "webhookId": "6bea9971-bed1-4926-a9b8-4f205dbec3e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 372070988,
+          "mode": "list",
+          "cachedResultName": "Sales Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=372070988"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        -352
+      ],
+      "id": "1cb68978-ea0a-4caf-a2e5-ecef05c9b6c3",
+      "name": "Get row(s) in sheet2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e7dd8fef-3e26-449a-a670-30b698579dc4",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a699ae25-40b0-4034-996a-777e325d4d12",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        80,
+        -352
+      ],
+      "id": "c75eea50-8417-42d8-9a54-e16169b8efaf",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.ID }}",
+        "text": "تم تسجيل حضورك اليوم بالفعل",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        -256
+      ],
+      "id": "5c7ee62f-275e-4944-aef3-644dcbc1e43c",
+      "name": "Send a text message2",
+      "webhookId": "6bea9971-bed1-4926-a9b8-4f205dbec3e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// /attend location check — Code node, runs after the sales person shares their location.\n// Finds the Telegram message no matter what sits before this node:\n// - if $input is the Telegram update, use it directly\n// - if $input is a team-sales row (lookup ran first), read the update from the Telegram Trigger\nfunction getMessage() {\n  const j = $input.first().json || {};\n  if (j.message && j.message.location) return j.message;   // input IS the Telegram update\n  if (j.location) return j;                                 // input IS the message itself\n  try {\n    const t = $('Telegram Trigger').first().json || {};\n    if (t.message && t.message.location) return t.message;  // read it from the Trigger\n    if (t.location) return t;\n  } catch (e) {}\n  return j.message || j;\n}\nconst msg = getMessage();\nconst loc = msg.location || {};\nconst lat = Number(loc.latitude);\nconst lng = Number(loc.longitude);\n// Full name from the team-sales lookup when present, else Telegram first name\nconst inputName = $input.first().json.Name || '';\nconst name = String(inputName || msg.from?.first_name || '').trim();\nconst chatId = msg.chat?.id || msg.from?.id || $input.first().json.TelegramChatId || '';\n\n// Gym location (from his Google Maps link): 29.966869, 31.529276\nconst GYM_LAT = 29.966869;\nconst GYM_LNG = 31.529276;\nconst MAX_M = 200; // must be within 200 m of the gym\n\nfunction haversineM(lat1, lng1, lat2, lng2) {\n  const R = 6371000;\n  const toRad = d => d * Math.PI / 180;\n  const dLat = toRad(lat2 - lat1);\n  const dLng = toRad(lng2 - lng1);\n  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;\n  return 2 * R * Math.asin(Math.sqrt(a));\n}\n\nif (!lat || !lng) return [{ json: { ok: false, message: 'مفيش موقع اتبعت. دوس /attend وابعت موقعك.' } }];\nconst distance = Math.round(haversineM(GYM_LAT, GYM_LNG, lat, lng));\nconst now = $now.setZone('Africa/Cairo');\nreturn [{ json: {\n  ok: distance <= MAX_M,\n  distance,\n  name,\n  chatId,\n  date: now.toFormat('dd-MM-yyyy'),\n  time: now.toFormat('h:mm a').toLowerCase().replace(' ', ''),\n  message: distance <= MAX_M\n    ? 'تم تسجيل وصولك'\n    : 'إنت مش في الجيم. المسافة: ' + distance + ' متر.'\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -96
+      ],
+      "id": "0725abab-e8b4-48d1-b339-72038ca0ca2d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 372070988,
+          "mode": "list",
+          "cachedResultName": "Sales Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=372070988"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Switch').item.json.Name }}",
+            "Date": "={{ \"'\" + $now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy') }}",
+            "Time": "={{ $now.setZone('Africa/Cairo').toFormat('h:mm a').toLowerCase().replace(' ', '') }}",
+            "ID": "={{ $('Code in JavaScript').item.json.chatId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        -240
+      ],
+      "id": "4d30a03f-2c1f-4395-a73a-1e6edd5e98b1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d88d9647-15e8-4740-a7bb-e09dbe042558",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        960,
+        -96
+      ],
+      "id": "b5c81870-0ec4-4db8-badb-f889741dad10",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Code in JavaScript').item.json.chatId }}",
+        "text": "={{ $('Code in JavaScript').item.json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1504,
+        -240
+      ],
+      "id": "67feb175-1832-420d-8ae4-045b2920c927",
+      "name": "Send a text message3",
+      "webhookId": "6bea9971-bed1-4926-a9b8-4f205dbec3e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Code in JavaScript').item.json.chatId }}",
+        "text": "={{ $('Code in JavaScript').item.json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        16
+      ],
+      "id": "fee9cb3a-7971-49b7-aa29-bebd87957c73",
+      "name": "Send a text message4",
+      "webhookId": "6bea9971-bed1-4926-a9b8-4f205dbec3e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.TelegramChatId }}",
+        "text": "=أهلاً يا {{ $json.Name }}! 👋\n\nالبوت ده هيساعدك تتابع الليدز بتاعتك وتسجّل وصولك للجيم.\n\nالأوامر المتاحة:\n/attend — سجّل وصولك للجيم\n/myleads_new — الليدز بتاعتي (جديدة)\n/myleads_joined — الليدز بتاعتي (انضموا)\n/myleads_contacted — الليدز بتاعتي (تم التواصل)",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        -576
+      ],
+      "id": "db396779-f20b-4c09-8d6d-4314f15d02ac",
+      "name": "Send a text message5",
+      "webhookId": "8075e198-d871-42db-8c9e-7e0a55fbf8d4",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a0754101-2405-43d3-8afc-04baa1de7afc",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.reply_to_message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "dde1a736-fea4-4fec-98cf-c5beb38b18c1",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.TelegramChatId }}",
+        "text": " الموقع لازم يتبعت من الزرار اللي ظهر بعد ما بعت الأمر ده:\n/attend",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        128
+      ],
+      "id": "3587abab-4c68-487d-a20d-5976ed7b29af",
+      "name": "Send a text message6",
+      "webhookId": "f3e2439c-ddad-443d-ad14-635bfc2f08e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1060641286,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1060641286"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Joined"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        320
+      ],
+      "id": "b3c51391-dc74-4853-97f2-29775411d4c8",
+      "name": "Get row(s) in sheet3",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// /myleads_joined — list all Joined leads for this user in one message.\n// Input: rows from the Leads sheet lookup (one item per lead row).\n// Output: { ok, count, chatId, message }.\n// Wire the Telegram node: chatId = {{ $json.chatId }}, text = {{ $json.message }}.\n// The phone shows as +20... so Telegram makes it tappable to call.\nconst rows = $input.all().map(i => i.json).filter(r => r && r.Name);\nconst count = rows.length;\n\nlet chatId = '';\ntry {\n  chatId = $('Telegram Trigger').first().json.message.chat.id || '';\n} catch (e) {}\nif (!chatId && count) chatId = rows[0].ID || '';\n\n// International format (+20...) — Telegram auto-detects it as a tappable number.\nfunction normPhone(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;\n  if (d.length === 11 && d.slice(0, 2) === '01') return '+20' + d.slice(1);\n  if (d.length === 12 && d.slice(0, 2) === '20') return '+' + d;\n  return d;\n}\n\nif (!count) {\n  return [{ json: { ok: true, count: 0, chatId, message: 'مفيش ليدز Joined عندك حالياً.' } }];\n}\n\nconst lines = rows.map((r, i) => {\n  const name = String(r.Name || '').trim();\n  const phone = normPhone(r.Phone);\n  const type = String(r.Type || '').trim();\n  const date = String(r.Date || '').trim();\n  return (i + 1) + '. ' + name + ' — ' + phone + '\\n   ' + type + ' | ' + date;\n});\n\nconst message = 'الليدز بتاعتك (Joined) — ' + count + '\\n\\n' + lines.join('\\n\\n');\nreturn [{ json: { ok: true, count, chatId, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        320
+      ],
+      "id": "bf5a45fe-8450-48ee-b45d-d3c38bb2488f",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        320
+      ],
+      "id": "b9355f5b-9a87-4c24-ac0b-7ecf574efb22",
+      "name": "Send a text message7",
+      "webhookId": "f3e2439c-ddad-443d-ad14-635bfc2f08e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1060641286,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1060641286"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "New"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        624
+      ],
+      "id": "72ca9e32-a687-4147-9422-60c9eeaec60f",
+      "name": "Get row(s) in sheet4",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// /myleads_new — list all New leads for this user in one message.\n// Input: rows from the Leads sheet lookup (one item per lead row).\n// Output: { ok, count, chatId, message }.\n// Wire the Telegram node: chatId = {{ $json.chatId }}, text = {{ $json.message }}.\n// The phone shows as +20... so Telegram makes it tappable to call.\nconst rows = $input.all().map(i => i.json).filter(r => r && r.Name);\nconst count = rows.length;\n\nlet chatId = '';\ntry {\n  chatId = $('Telegram Trigger').first().json.message.chat.id || '';\n} catch (e) {}\nif (!chatId && count) chatId = rows[0].ID || '';\n\n// International format (+20...) — Telegram auto-detects it as a tappable number.\nfunction normPhone(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;\n  if (d.length === 11 && d.slice(0, 2) === '01') return '+20' + d.slice(1);\n  if (d.length === 12 && d.slice(0, 2) === '20') return '+' + d;\n  return d;\n}\n\nif (!count) {\n  return [{ json: { ok: true, count: 0, chatId, message: 'مفيش ليدز New عندك حالياً.' } }];\n}\n\nconst lines = rows.map((r, i) => {\n  const name = String(r.Name || '').trim();\n  const phone = normPhone(r.Phone);\n  const type = String(r.Type || '').trim();\n  const date = String(r.Date || '').trim();\n  return (i + 1) + '. ' + name + ' — ' + phone + '\\n   ' + type + ' | ' + date;\n});\n\nconst message = 'الليدز بتاعتك (New) — ' + count + '\\n\\n' + lines.join('\\n\\n');\nreturn [{ json: { ok: true, count, chatId, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        624
+      ],
+      "id": "e5d5e37f-3270-4a0f-9433-2ad163cc8c50",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        624
+      ],
+      "id": "69ad2ca0-7c1d-4fd1-87d2-a932997f0253",
+      "name": "Send a text message8",
+      "webhookId": "f3e2439c-ddad-443d-ad14-635bfc2f08e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1060641286,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1060641286"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Contacted"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        880
+      ],
+      "id": "950618c3-5069-447e-b987-5961db350282",
+      "name": "Get row(s) in sheet5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// /myleads_contacted — list all Contacted leads for this user in one message.\n// Input: rows from the Leads sheet lookup (one item per lead row).\n// Output: { ok, count, chatId, message }.\n// Wire the Telegram node: chatId = {{ $json.chatId }}, text = {{ $json.message }}.\n// The phone shows as +20... so Telegram makes it tappable to call.\nconst rows = $input.all().map(i => i.json).filter(r => r && r.Name);\nconst count = rows.length;\n\nlet chatId = '';\ntry {\n  chatId = $('Telegram Trigger').first().json.message.chat.id || '';\n} catch (e) {}\nif (!chatId && count) chatId = rows[0].ID || '';\n\n// International format (+20...) — Telegram auto-detects it as a tappable number.\nfunction normPhone(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;\n  if (d.length === 11 && d.slice(0, 2) === '01') return '+20' + d.slice(1);\n  if (d.length === 12 && d.slice(0, 2) === '20') return '+' + d;\n  return d;\n}\n\nif (!count) {\n  return [{ json: { ok: true, count: 0, chatId, message: 'مفيش ليدز Contacted عندك حالياً.' } }];\n}\n\nconst lines = rows.map((r, i) => {\n  const name = String(r.Name || '').trim();\n  const phone = normPhone(r.Phone);\n  const type = String(r.Type || '').trim();\n  const date = String(r.Date || '').trim();\n  return (i + 1) + '. ' + name + ' — ' + phone + '\\n   ' + type + ' | ' + date;\n});\n\nconst message = 'الليدز بتاعتك (Contacted) — ' + count + '\\n\\n' + lines.join('\\n\\n');\nreturn [{ json: { ok: true, count, chatId, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        880
+      ],
+      "id": "aebe71d3-cb8c-4b52-9ff4-376ae3d8c456",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        880
+      ],
+      "id": "d774b122-af3f-4c70-8c10-852ea8b696f0",
+      "name": "Send a text message9",
+      "webhookId": "f3e2439c-ddad-443d-ad14-635bfc2f08e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1060641286,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1060641286"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.TelegramChatId }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Interested"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        1216
+      ],
+      "id": "f26736cc-6bd9-4864-ac07-2c6fe57f9dda",
+      "name": "Get row(s) in sheet6",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// /myleads_interested — list all Interested leads for this user in one message.\n// Input: rows from the Leads sheet lookup (one item per lead row).\n// Output: { ok, count, chatId, message }.\n// Wire the Telegram node: chatId = {{ $json.chatId }}, text = {{ $json.message }}.\n// The phone shows as +20... so Telegram makes it tappable to call.\nconst rows = $input.all().map(i => i.json).filter(r => r && r.Name);\nconst count = rows.length;\n\nlet chatId = '';\ntry {\n  chatId = $('Telegram Trigger').first().json.message.chat.id || '';\n} catch (e) {}\nif (!chatId && count) chatId = rows[0].ID || '';\n\n// International format (+20...) — Telegram auto-detects it as a tappable number.\nfunction normPhone(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;\n  if (d.length === 11 && d.slice(0, 2) === '01') return '+20' + d.slice(1);\n  if (d.length === 12 && d.slice(0, 2) === '20') return '+' + d;\n  return d;\n}\n\nif (!count) {\n  return [{ json: { ok: true, count: 0, chatId, message: 'مفيش ليدز Interested عندك حالياً.' } }];\n}\n\nconst lines = rows.map((r, i) => {\n  const name = String(r.Name || '').trim();\n  const phone = normPhone(r.Phone);\n  const type = String(r.Type || '').trim();\n  const date = String(r.Date || '').trim();\n  return (i + 1) + '. ' + name + ' — ' + phone + '\\n   ' + type + ' | ' + date;\n});\n\nconst message = 'الليدز بتاعتك (Interested) — ' + count + '\\n\\n' + lines.join('\\n\\n');\nreturn [{ json: { ok: true, count, chatId, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1216
+      ],
+      "id": "2c371b3c-3d47-4f8b-aa54-fb2ef18c83f1",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        1216
+      ],
+      "id": "2bc18635-4654-45f6-a96c-16ce9fb26306",
+      "name": "Send a text message10",
+      "webhookId": "f3e2439c-ddad-443d-ad14-635bfc2f08e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZIYls0CzWEKOnUTj",
+          "name": "sales_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the phone number from a lead message (message or callback_query).\n// Input: Telegram update. NOTE: this node sits after the Switch, whose input\n// is the team-sales Sheets row — so read the update from the Telegram\n// Trigger, not from $input.\n// Output: { phone, phoneLocal, rawPhone, chatId, callbackData, name }.\nfunction getUpdate() {\n  const j = $input.first().json || {};\n  if (j.message || j.callback_query) return j; // $input IS the update\n  try {\n    const t = $('Telegram Trigger').first().json || {};\n    if (t.message || t.callback_query) return t; // read it from the Trigger\n  } catch (e) {}\n  return j;\n}\nconst update = getUpdate();\n\n// Guard: if the node got no Telegram update, say so clearly instead of\n// returning silent empty fields.\nif (!update || (!update.message && !update.callback_query)) {\n  return [{ json: {\n    error: 'No Telegram update received. Connect the Telegram Trigger before this node, or pin the update JSON to test.',\n    received: update\n  } }];\n}\n\nconst msg = update.message || update.callback_query?.message || {};\nconst text = String(msg.text || '');\nconst chatId = msg.chat?.id || update.callback_query?.message?.chat?.id || '';\nconst callbackData = update.callback_query?.data || '';\n\n// 1) Prefer the phone_number entity (precise offset/length).\nlet phone = '';\nconst entities = Array.isArray(msg.entities) ? msg.entities : [];\nconst phoneEntity = entities.find(e => e.type === 'phone_number');\nif (phoneEntity && typeof phoneEntity.offset === 'number' && typeof phoneEntity.length === 'number') {\n  phone = text.slice(phoneEntity.offset, phoneEntity.offset + phoneEntity.length);\n}\n\n// 2) Fallback: the \"التليفون:\" line, then any +20 / 01 number in the text.\nif (!phone) {\n  const lineMatch = text.match(/التليفون:\\s*(\\+?[\\d\\s-]+)/);\n  if (lineMatch) phone = lineMatch[1].replace(/[\\s-]/g, '');\n}\nif (!phone) {\n  const anyMatch = text.match(/\\+20\\d{10}|01\\d{9}/);\n  if (anyMatch) phone = anyMatch[0];\n}\n\n// Normalize to international (+20...) and local (01...) forms.\nfunction toIntl(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;\n  if (d.length === 11 && d.slice(0, 2) === '01') return '+20' + d.slice(1);\n  if (d.length === 12 && d.slice(0, 2) === '20') return '+' + d;\n  return d;\n}\nfunction toLocal(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.length === 12 && d.slice(0, 2) === '20') return '0' + d.slice(2);\n  if (d.length === 10 && d.charAt(0) === '1') return '0' + d;\n  return d;\n}\n\nconst nameMatch = text.match(/الاسم:\\s*(.+)/);\nconst name = nameMatch ? nameMatch[1].trim() : '';\n\nreturn [{ json: {\n  phone: toIntl(phone),\n  phoneLocal: toLocal(phone),\n  rawPhone: phone,\n  chatId: String(chatId || ''),\n  callbackData,\n  name\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        1568
+      ],
+      "id": "c2277f2e-9f0a-41be-a7f1-8b585df90c15",
+      "name": "Code in JavaScript5"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet5": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet6": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Send a text message10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203"
+  }
+}

@@ -1,0 +1,649 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Members",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "TelegramChatId",
+              "lookupValue": "={{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "executeOnce": true,
+        "alwaysOutputData": true
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        1216
+      ],
+      "id": "5fc841ee-d05c-45a3-b730-61dccc43ecf9",
+      "name": "Get row(s) in sheet6",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1607356651,
+          "mode": "list",
+          "cachedResultName": "prices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1607356651"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRangeA1",
+              "range": "A:B"
+            }
+          }
+        },
+        "filtersUI": {
+          "values": []
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        1216
+      ],
+      "id": "23b637a4-1e97-462a-955d-51b9bc11c351",
+      "name": "Get row(s) in sheet5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function toEnglishDigits(s) {\n  return String(s || '')\n    .replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })\n    .replace(/[۰-۹]/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });\n}\n\nconst text = toEnglishDigits(String($('Switch').item.json.message.text || '').trim());\nconst parts = text.split(/\\s+/);\nconst requested = parts.length > 1 ? parseInt(parts[1], 10) : parseInt(parts[0], 10);\n\nconst member = $input.first().json || {};\nconst prices = $('Get row(s) in sheet5').all().map(i => i.json);\n\nfunction normPlan(p) {\n  var s = String(p || '').trim().toLowerCase().replace(/\\s+/g, '');\n  if (s === 'monthly' || s === '1month') return 'monthly';\n  if (s === '3months' || s === '3month') return '3months';\n  if (s === '6months' || s === '6month') return '6months';\n  if (s === 'yearly' || s === '1year') return 'yearly';\n  return s;\n}\nconst memberKey = normPlan(member.Plan);\nconst row = prices.find(r => normPlan(r.plan) === memberKey);\n\nconst limit = row ? Number(row.freeze) || 0 : 0;\nconst used = Number(member.FreezeUsedDays) || 0;\n\nfunction parseDMY(s) { const p = String(s).split('-'); return new Date(+p[2], +p[1] - 1, +p[0]); }\nfunction fmt(d) { const dd = String(d.getDate()).padStart(2, '0'); const mm = String(d.getMonth() + 1).padStart(2, '0'); return dd + '-' + mm + '-' + d.getFullYear(); }\n\nconst today = new Date(); today.setHours(0, 0, 0, 0);\nconst endDate = member.EndDate ? parseDMY(member.EndDate) : null;\n\nconst canFreeze = member.Status === 'Active' && (limit - used) > 0;\n\nlet message, ok = false;\nlet FreezeUsedDays = used;\nlet FreezeRemain = limit - used;\nlet newEndDate = member.EndDate || '';\nlet freezeEnd = member.FreezeEnd || '';\n\nif (!member.MemberID) {\n  message = 'عضويتك غير مربوطة بالتليجرام. أرسل /start ثم رقم العضوية.';\n} else if (member.Status !== 'Active') {\n  message = 'عذراً، عضويتك غير مفعّلة حالياً. تواصل مع إدارة الجيم لتفعيل اشتراكك.';\n} else if (FreezeRemain <= 0) {\n  message = 'انتهت أيام الـ freeze الخاصة بك. استخدمت ' + used + ' من ' + limit + ' يوم.';\n} else if (!requested || isNaN(requested) || requested <= 0) {\n  message = 'يا ' + member.Name + '، الحد الاقصي: ' + limit + ' يوم، استخدمت: ' + used + '، المتبقي: ' + FreezeRemain;\n} else if (requested > FreezeRemain) {\n  message = 'لا يمكن عمل freeze لمدة ' + requested + ' أيام. المتبقي لك ' + FreezeRemain + ' أيام فقط (استخدمت ' + used + ' من ' + limit + ').';\n} else {\n  ok = true;\n  FreezeUsedDays = used + requested;\n  FreezeRemain = limit - FreezeUsedDays;\n  const startDateObj = member.StartDate ? parseDMY(member.StartDate) : null;\n  const existingFreezeEnd = member.FreezeEnd ? parseDMY(member.FreezeEnd) : null;\n  let freezeBase = today;\n  if (startDateObj && startDateObj > freezeBase) freezeBase = startDateObj;\n  if (existingFreezeEnd && !isNaN(existingFreezeEnd) && existingFreezeEnd > freezeBase) freezeBase = existingFreezeEnd;\n  const fEnd = new Date(freezeBase); fEnd.setDate(fEnd.getDate() + requested);\n  freezeEnd = fmt(fEnd);\n  if (endDate) { const nEnd = new Date(endDate); nEnd.setDate(nEnd.getDate() + requested); newEndDate = fmt(nEnd); }\n  message = 'تم عمل freeze لاشتراكك لمدة ' + requested + ' أيام.\\nتاريخ الانتهاء  : ' + freezeEnd + '\\nتاريخ انتهاء الاشتراك الجديد: ' + newEndDate + '\\nأيام الـ freeze المستخدمة: ' + FreezeUsedDays + '\\nأيام الـ freeze المتبقية: ' + FreezeRemain;\n}\n\nconst requestDate = fmt(today);\nconst requestReason = ok\n  ? 'freeze ' + requested + ' days, FreezeEnd ' + freezeEnd + ', new EndDate ' + newEndDate\n  : 'freeze ' + (requested || 0) + ' days — failed: ' + message;\n\nreturn [{ json: { ...member, requested: requested || 0, used, limit, canFreeze, ok, FreezeUsedDays, FreezeRemain, newEndDate, freezeEnd, FreezeEnd: freezeEnd, requestDate, requestReason, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        1216
+      ],
+      "id": "4e4fdf12-bb2f-4bf8-bdfe-cec2405050fe",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9f8e7d6c-1111-4222-8333-444455556666",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1960,
+        1216
+      ],
+      "id": "9f8e7d6c-2222-4333-8444-555566667777",
+      "name": "If freeze ok"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Members",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "EndDate": "={{ $json.newEndDate }}",
+            "FreezeUsedDays": "={{ $json.FreezeUsedDays }}",
+            "FreezeRemain": "={{ $json.FreezeRemain }}",
+            "MemberID": "={{ $json.MemberID }}",
+            "FreezeEnd": "={{ $json.FreezeEnd }}"
+          },
+          "matchingColumns": [
+            "MemberID"
+          ],
+          "schema": [
+            {
+              "id": "MemberID",
+              "displayName": "MemberID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Plan",
+              "displayName": "Plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Birthday",
+              "displayName": "Birthday",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "StartDate",
+              "displayName": "StartDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EndDate",
+              "displayName": "EndDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TelegramChatId",
+              "displayName": "TelegramChatId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FreezeUsedDays",
+              "displayName": "FreezeUsedDays",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FreezeRemain",
+              "displayName": "FreezeRemain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FreezeEnd",
+              "displayName": "FreezeEnd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2112,
+        1216
+      ],
+      "id": "f1ac1b36-1116-4ba4-b0e6-25b53488cf43",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 664109258,
+          "mode": "list",
+          "cachedResultName": "Requests",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=664109258"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "MemberID": "={{ $json.MemberID }}",
+            "Name": "={{ $json.Name }}",
+            "Type": "freeze",
+            "Reason": "={{ $json.requestReason }}",
+            "Date": "={{ $json.requestDate }}",
+            "Status": "Done"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "MemberID",
+              "displayName": "MemberID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2264,
+        1216
+      ],
+      "id": "b2c3d4e5-2222-4333-8444-555566667777",
+      "name": "Append Request - freeze",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('Code in JavaScript3').item.json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2416,
+        1216
+      ],
+      "id": "782b81fb-7eef-424a-98e5-0e9952d09bc4",
+      "name": "Send a text message7",
+      "webhookId": "4095e65c-3265-4325-a889-215f30036b23",
+      "credentials": {
+        "telegramApi": {
+          "id": "wTIWInfmBGLMk6QZ",
+          "name": "members_bot_gym"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY",
+          "mode": "list",
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Members",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "TelegramChatId",
+              "lookupValue": "={{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "alwaysOutputData": true
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        1296
+      ],
+      "id": "c324615c-d94e-4f34-b632-51952186e3f0",
+      "name": "Get row(s) in sheet7",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5c932191-46b4-4ed7-8277-6b09545ea6de",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Active",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1040,
+        1296
+      ],
+      "id": "946d4fbe-3474-4da4-a520-504c3fbdfd18",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "عذراً، عضويتك غير مفعّلة حالياً. تواصل مع إدارة الجيم لتفعيل اشتراكك. 💪",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        1504
+      ],
+      "id": "2b1ae7f8-2064-4dac-b816-0e2e6dd9e542",
+      "name": "Send a text message9",
+      "webhookId": "f4168522-b27a-4383-b2ea-221ea2131088",
+      "credentials": {
+        "telegramApi": {
+          "id": "wTIWInfmBGLMk6QZ",
+          "name": "members_bot_gym"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Get row(s) in sheet6": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet5": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "If freeze ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If freeze ok": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Append Request - freeze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Request - freeze": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet7": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203"
+  }
+}

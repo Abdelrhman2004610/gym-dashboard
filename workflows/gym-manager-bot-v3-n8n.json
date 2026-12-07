@@ -1,0 +1,5000 @@
+{
+ "nodes": [
+  {
+   "parameters": {
+    "updates": [
+     "message",
+     "callback_query"
+    ],
+    "additionalFields": {}
+   },
+   "type": "n8n-nodes-base.telegramTrigger",
+   "typeVersion": 1.5,
+   "position": [
+    -192,
+    368
+   ],
+   "id": "bac80c13-3cae-4aca-b850-216e1761c945",
+   "name": "Telegram Trigger",
+   "webhookId": "96870f4d-e7ff-4898-b09e-54ef406c86e1",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     },
+     "conditions": [
+      {
+       "id": "ac5a5428-35f7-423a-a57b-ebfc87077987",
+       "leftValue": "={{ $json.message?.chat?.id || $json.callback_query?.message?.chat?.id }}",
+       "rightValue": 1198869874,
+       "operator": {
+        "type": "number",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.filter",
+   "typeVersion": 2.4,
+   "position": [
+    32,
+    368
+   ],
+   "id": "47b4db10-657c-43d8-b4fa-509dcdf0a23b",
+   "name": "Filter"
+  },
+  {
+   "parameters": {
+    "jsCode": "const item = $('Filter').first().json;\nconst text = String(item.message?.text || '').trim();\nconst cb = item.callback_query?.data || '';\nconst chatId = item.message?.chat?.id || item.callback_query?.message?.chat?.id || 1198869874;\nconst rows = $input.all().map(i => i.json);\nconst found = rows.find(r => String(r.ChatId || '').trim() === String(chatId));\nconst stateRow = found ? Number(found.row_number) || 0 : 0;\nlet st = found ? {step: String(found.Step || ''), memberId: String(found.MemberId || ''), plan: String(found.Plan || ''), day: String(found.Day || ''), open: String(found.Open || ''), startDate: String(found.StartDate || '')} : {};\nfunction clear() { st = {}; }\nfunction out(route, extra) {\n  const j = {chatId, route, message: text, _state: st, _stateRow: stateRow};\n  if (item.callback_query) j.callback_query = item.callback_query;\n  if (extra) Object.assign(j, extra);\n  return [{json: j}];\n}\nfunction ask(route, question) { return out(route, {message: question}); }\nfunction planKeyOf(s) { var k=String(s||'').trim().toLowerCase().replace(/\\s+/g,''); if(k==='monthly'||k==='1month')return 'monthly'; if(k==='3months'||k==='3month')return '3months'; if(k==='6months'||k==='6month')return '6months'; if(k==='yearly'||k==='1year')return 'yearly'; return ''; }\nfunction methodKeyOf(s) { var k=String(s||'').trim().toLowerCase().replace(/\\s+/g,''); if(k==='cash'||k==='كاش')return 'Cash'; if(k==='instapay'||k==='انستاباي'||k==='انستا')return 'InstaPay'; if(k==='vodafonecash'||k==='فودافونكاش'||k==='فودافون')return 'Vodafone Cash'; if(k==='card'||k==='كارت'||k==='فيزا'||k==='visa')return 'Card'; return ''; }\nfunction isDMY(s) { var m=String(s||'').trim().match(/^(\\d{2})-(\\d{2})-(\\d{4})$/); if(!m) return false; var d=new Date(+m[3],+m[2]-1,+m[1]); return d.getFullYear()===+m[3] && d.getMonth()===+m[2]-1 && d.getDate()===+m[1]; }\nif (cb === 'cal_done') { clear(); return out('call done'); }\nif (st.step && (text.toLowerCase() === 'cancel' || text === 'إلغاء')) {\n  clear();\n  return ask('cancelled', 'تمام، لغيت العملية. ابعت /help عشان تشوف الأوامر.');\n}\nconst isCmd = text.startsWith('/');\nconst parts = text.split(/\\s+/);\nconst cmd = isCmd ? parts[0].toLowerCase() : '';\nif (cmd === '/start') { clear(); return out('start'); }\nif (cmd === '/help') { clear(); return out('help'); }\nif (cmd === '/expiring') { clear(); return out('expiring'); }\nif (cmd === '/income') { clear(); return out('income'); }\nif (cmd === '/today') { clear(); return out('today'); }\nif (cmd === '/new') { clear(); return out('new'); }\nif (cmd === '/payments') { clear(); return out('payments'); }\nif (cmd === '/freeze') {\n  clear();\n  const id = parts[1] || '', days = Number(parts[2] || 0);\n  if (id && days && days >= 1) return out('freeze-days', {memberId: id, days});\n  if (id && /^\\d+$/.test(id)) { st.step='freeze-days'; st.memberId=id; return ask('ask-freeze-days', 'كام يوم؟'); }\n  st.step='freeze-id'; return ask('ask-freeze-id', 'اكتب رقم العضوية');\n}\nif (cmd === '/member') {\n  clear();\n  const id = parts[1] || '';\n  if (id) return out('member-id', {memberId: id});\n  st.step='member-id'; return ask('ask-member-id', 'اكتب رقم العضوية');\n}\nif (cmd === '/cancel') {\n  clear();\n  const id = parts[1] || '', reason = parts.slice(2).join(' ').trim();\n  if (id && reason) return out('cancel-reason', {memberId: id, reason});\n  if (id && /^\\d+$/.test(id)) { st.step='cancel-reason'; st.memberId=id; return ask('ask-cancel-reason', 'اكتب سبب الإلغاء — أو ابعت - لو مفيش سبب'); }\n  st.step='cancel-id'; return ask('ask-cancel-id', 'اكتب رقم العضوية');\n}\nif (cmd === '/activate') {\n  clear();\n  const id = parts[1] || '';\n  if (id) return out('activate-id', {memberId: id});\n  st.step='activate-id'; return ask('ask-activate-id', 'اكتب رقم العضوية');\n}\nif (cmd === '/renew') {\n  clear();\n  const id = parts[1] || '', plan = planKeyOf(parts[2] || '');\n  let startDate = '', method = '';\n  if (isDMY(parts[3] || '')) { startDate = parts[3]; method = methodKeyOf(parts.slice(4).join(' ')); }\n  else { method = methodKeyOf(parts.slice(3).join(' ')); }\n  if (id && plan && method) return out('renew-method', {memberId: id, plan, startDate, method});\n  if (id && plan) { if (startDate) { st.step='renew-method'; st.memberId=id; st.plan=plan; st.startDate=startDate; return ask('ask-renew-method', 'الدفع كاش ولا انستا باي ولا فودافون كاش ولا كارت؟'); } st.step='renew-start'; st.memberId=id; st.plan=plan; return ask('ask-renew-method', 'اكتب تاريخ بداية التجديد (يوم-شهر-سنة) — مثال: 31-01-2027 — أو ابعت - عشان يبدأ من النهاردة'); }\n  if (id && /^\\d+$/.test(id)) { st.step='renew-plan'; st.memberId=id; return ask('ask-renew-plan', 'اكتب الباقة (monthly, 3months, 6months, yearly) — أو ابعت - للتجديد على نفس الباقة'); }\n  st.step='renew-id'; return ask('ask-renew-id', 'اكتب رقم العضوية');\n}\nif (cmd === '/broadcast') {\n  clear();\n  const msg = text.replace(/^\\/broadcast\\s*/i, '').trim();\n  if (msg) return out('broadcast-text', {message: msg});\n  st.step='broadcast-text'; return ask('ask-broadcast-text', 'اكتب الرسالة اللي عايز تبعتها لكل الأعضاء');\n}\nif (cmd === '/prices') {\n  clear();\n  if ((parts[1] || '').toLowerCase() === 'عرض') return out('prices-show');\n  const plan = planKeyOf(parts[1] || ''), price = Number(parts[2] || 0);\n  if (plan && price > 0) return out('prices-price', {plan, price});\n  if (plan) { st.step='prices-price'; st.plan=plan; return ask('ask-prices-price', 'اكتب السعر الجديد'); }\n  st.step='prices-plan'; return ask('ask-prices-plan', \"ابعت 'عرض' عشان تشوف الأسعار، أو اكتب اسم الباقة اللي عايز تغيّر سعرها (monthly, 3months, 6months, yearly)\");\n}\nif (cmd === '/times') {\n  clear();\n  if ((parts[1] || '').toLowerCase() === 'عرض') return out('times-show');\n  st.step='times-day'; return ask('ask-times-day', \"اكتب اليوم اللي عايز تغيّر مواعيده (الجمعة أو السبت - الخميس) — أو ابعت 'عرض' عشان تشوف المواعيد\");\n}\nconst step = st.step || '';\nif (!step) return ask('unknown', 'مش فاهم، ابعت /help عشان تشوف الأوامر.');\nif (step === 'freeze-id') {\n  if (!/^\\d+$/.test(text)) return ask('ask-freeze-id', 'اكتب رقم العضوية أرقام بس — مثال: 10001\\n\\nاكتب رقم العضوية');\n  st.memberId = text; st.step = 'freeze-days';\n  return ask('ask-freeze-days', 'كام يوم؟');\n}\nif (step === 'freeze-days') {\n  const days = Number(text);\n  if (!days || days < 1 || !Number.isInteger(days)) return ask('ask-freeze-days', 'اكتب عدد الأيام رقم صحيح — مثال: 5\\n\\nكام يوم؟');\n  const memberId = st.memberId; clear();\n  return out('freeze-days', {memberId, days});\n}\nif (step === 'member-id') {\n  if (!/^\\d+$/.test(text)) return ask('ask-member-id', 'اكتب رقم العضوية أرقام بس — مثال: 10001\\n\\nاكتب رقم العضوية');\n  clear();\n  return out('member-id', {memberId: text});\n}\nif (step === 'cancel-id') {\n  if (!/^\\d+$/.test(text)) return ask('ask-cancel-id', 'اكتب رقم العضوية أرقام بس — مثال: 10001\\n\\nاكتب رقم العضوية');\n  st.memberId = text; st.step = 'cancel-reason';\n  return ask('ask-cancel-reason', 'اكتب سبب الإلغاء — أو ابعت - لو مفيش سبب');\n}\nif (step === 'cancel-reason') {\n  const memberId = st.memberId; clear();\n  return out('cancel-reason', {memberId, reason: text === '-' ? '' : text});\n}\nif (step === 'activate-id') {\n  if (!/^\\d+$/.test(text)) return ask('ask-activate-id', 'اكتب رقم العضوية أرقام بس — مثال: 10001\\n\\nاكتب رقم العضوية');\n  clear();\n  return out('activate-id', {memberId: text});\n}\nif (step === 'renew-id') {\n  if (!/^\\d+$/.test(text)) return ask('ask-renew-id', 'اكتب رقم العضوية أرقام بس — مثال: 10001\\n\\nاكتب رقم العضوية');\n  st.memberId = text; st.step = 'renew-plan';\n  return ask('ask-renew-plan', 'اكتب الباقة (monthly, 3months, 6months, yearly) — أو ابعت - للتجديد على نفس الباقة');\n}\nif (step === 'renew-plan') {\n  let plan = '';\n  if (text !== '-') {\n    plan = planKeyOf(text);\n    if (!plan) return ask('ask-renew-plan', 'الباقة مش صح. الباقات: monthly, 3months, 6months, yearly — أو ابعت - للتجديد على نفس الباقة\\n\\nاكتب الباقة');\n  }\n  st.plan = plan; st.step = 'renew-start';\n  return ask('ask-renew-method', 'اكتب تاريخ بداية التجديد (يوم-شهر-سنة) — مثال: 31-01-2027 — أو ابعت - عشان يبدأ من النهاردة');\n}\nif (step === 'renew-start') {\n  let startDate = '';\n  if (text !== '-') {\n    if (!isDMY(text)) return ask('ask-renew-method', 'التاريخ مش صح. اكتبه يوم-شهر-سنة — مثال: 31-01-2027 — أو ابعت - عشان يبدأ من النهاردة\\n\\nاكتب تاريخ بداية التجديد');\n    startDate = text;\n  }\n  st.startDate = startDate; st.step = 'renew-method';\n  return ask('ask-renew-method', 'الدفع كاش ولا انستا باي ولا فودافون كاش ولا كارت؟');\n}\nif (step === 'renew-method') {\n  const method = methodKeyOf(text);\n  if (!method) return ask('ask-renew-method', 'طريقة الدفع مش صح. الطرق: كاش، انستا باي، فودافون كاش، كارت\\n\\nالدفع كاش ولا انستا باي ولا فودافون كاش ولا كارت؟');\n  const memberId = st.memberId, plan = st.plan || '', startDate = st.startDate || ''; clear();\n  return out('renew-method', {memberId, plan, startDate, method});\n}\nif (step === 'broadcast-text') {\n  clear();\n  return out('broadcast-text', {message: text});\n}\nif (step === 'prices-plan') {\n  if (text.toLowerCase() === 'عرض') { clear(); return out('prices-show'); }\n  const plan = planKeyOf(text);\n  if (!plan) return ask('ask-prices-plan', \"الباقة مش صح. الباقات: monthly, 3months, 6months, yearly — أو ابعت 'عرض' عشان تشوف الأسعار\\n\\nاكتب اسم الباقة\");\n  st.plan = plan; st.step = 'prices-price';\n  return ask('ask-prices-price', 'اكتب السعر الجديد');\n}\nif (step === 'prices-price') {\n  const price = Number(text);\n  if (!price || price <= 0) return ask('ask-prices-price', 'اكتب السعر رقم — مثال: 900\\n\\nاكتب السعر الجديد');\n  const plan = st.plan; clear();\n  return out('prices-price', {plan, price});\n}\nif (step === 'times-day') {\n  if (text.toLowerCase() === 'عرض') { clear(); return out('times-show'); }\n  if (text !== 'الجمعة' && text !== 'السبت - الخميس') return ask('ask-times-day', 'اليوم مش موجود. الأيام: الجمعة، السبت - الخميس — أو ابعت \\'عرض\\' عشان تشوف المواعيد\\n\\nاكتب اليوم');\n  st.day = text; st.step = 'times-open';\n  return ask('ask-times-open', 'اكتب وقت الفتح — مثال: 5:00');\n}\nif (step === 'times-open') {\n  st.open = text; st.step = 'times-close';\n  return ask('ask-times-close', 'اكتب وقت القفل — مثال: 12:00');\n}\nif (step === 'times-close') {\n  const day = st.day, open = st.open; clear();\n  return out('times-close', {day, open, close: text});\n}\nclear();\nreturn ask('unknown', 'مش فاهم، ابعت /help عشان تشوف الأوامر.');"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    380,
+    368
+   ],
+   "id": "a44786d4-7e32-4d0a-9f5d-9dc22e931d3e",
+   "name": "Router"
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "b9481416-f535-47f3-af09-ef2de005348b",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "start",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "start"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "321cb280-0fdc-4255-b663-88b86e52d222",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "help",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "help"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "b3a9e81c-9992-4c3b-845b-cb34060b0f41",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "expiring",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "expiring"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "8224c61e-4434-4600-92c1-a7253f5ad6ef",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "income",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "income"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "d05f2c28-07fb-4d77-92bc-7329b12ebc05",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "today",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "today"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "69b1532a-3952-4c25-87cd-530d325a15ee",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "new",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "new"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "e6c04d8e-2570-4433-8ef5-e85f81c1cd16",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "call done",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "call done"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "c51e3a5e-f434-4e35-9ee8-b1b8ccea8e4e",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "unknown",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "unknown"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "e6241983-1603-4e45-bea9-f9ff34238bbc",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "cancelled",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "cancelled"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "989dff85-b29b-411d-b374-c1e934f0998b",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-freeze-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-freeze-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "f6a30493-3aff-42f3-a219-8ffaf4ea8710",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-freeze-days",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-freeze-days"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "a0fd2c26-08ae-418b-b249-5a0ec158d654",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "freeze-days",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "freeze-days"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "710d703a-b4f2-4d30-aff5-2d614975c78c",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-member-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-member-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "9fcb53eb-e153-42d7-98ab-113adb687b93",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "member-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "member-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "83283adc-8cac-48e3-80b2-ce52d3d15b9d",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-cancel-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-cancel-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "db806c22-e8da-4128-83c6-a6517eb1f6d0",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-cancel-reason",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-cancel-reason"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "d8e92ba7-f13a-48b0-811d-6fb0d58d0997",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "cancel-reason",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "cancel-reason"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "68f05916-b096-4f63-b1c2-c64fe462f5e0",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-activate-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-activate-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "2482972b-1685-4714-a3a8-64b12bcf54c4",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "activate-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "activate-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "219c935d-1b59-4b42-b3de-3b6a4020d0d9",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-renew-id",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-renew-id"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "2bb3aba4-62ea-4768-b36f-3b9711009ebd",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-renew-plan",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-renew-plan"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "b99450a8-b312-4222-9688-4af7c416d11c",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-renew-method",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-renew-method"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "7e24c623-13ab-418d-963c-3a061b11e122",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "renew-method",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "renew-method"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "e8bd97ac-4801-4623-a333-7385db291d98",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-broadcast-text",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-broadcast-text"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "4223d32d-2633-4f7e-87bb-43eb2cd7e501",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "broadcast-text",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "broadcast-text"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "bd083520-ffa9-43b4-8d09-b7db7d3b3c80",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-prices-plan",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-prices-plan"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "6cd33299-354f-457b-a233-a2d7fc8f81be",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-prices-price",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-prices-price"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "8539a77c-7563-429a-a5b0-0cd8ea16ee54",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "prices-show",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "prices-show"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "d59a2f85-49d7-4224-be58-8359e7f2e275",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "prices-price",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "prices-price"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "06cef3ee-92c3-4164-a161-810682cdf46c",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-times-day",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-times-day"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "d03efd2f-95b6-4dd0-9884-e6b46321d456",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-times-open",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-times-open"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "d379ecbe-d703-4efc-bf09-03b79ee1fe92",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "ask-times-close",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ask-times-close"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "b66669b4-e89e-4487-8642-dab3534a15ec",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "times-show",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "times-show"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 4
+        },
+        "conditions": [
+         {
+          "id": "dc59e6cb-8558-4f07-a4e0-5166e4d8ad10",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "times-close",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "times-close"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.5,
+   "position": [
+    560,
+    352
+   ],
+   "id": "083dc52c-89ce-4aea-acd4-803e05e0d219",
+   "name": "Switch"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "👋 أهلاً بيك يا مدير\n\nده بوت إدارة الجيم، معمول ليك انت بس — تقدر تتابع منه الاشتراكات والدخل والطلبات في أي وقت.\n\n📋 الأوامر المتاحة:\n/help - عرض قائمة الأوامر\n/expiring -  مين اشتراكه هيخلص خلال 3 أيام ومين خلص\n/income - دخل النهاردة ودخل الشهر\n/today - مين دخل الجيم النهاردة\n/new - مين اتسجل جديد النهاردة\n/member - id بحث عن عضو بال\n/freeze - لعضو freeze اعمل\n/cancel - إلغاء اشتراك عضو\n/activate - تفعيل اشتراك عضو\n/renew - تجديد اشتراك عضو\n/broadcast - إرسال رسالة لكل الأعضاء\n/prices - عرض وتغيير الأسعار\n/times - عرض وتغيير مواعيد الجيم",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    636,
+    64
+   ],
+   "id": "338e6790-fcda-4897-baae-3cdf3439c70d",
+   "name": "Send a text message",
+   "webhookId": "dffb6b7f-0437-4b66-847a-df6e781e6ce3",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "🤖 أوامر بوت المدير\n\n📋 المتابعة والتقارير:\n/expiring - مين اشتراكه هيخلص خلال 3 أيام ومين خلص\n/income - دخل النهاردة ودخل الشهر\n/today - مين دخل الجيم النهاردة\n/new - مين اتسجل جديد النهاردة\n\n👤 الأعضاء:\n/member - id بحث عن عضو بال\n/freeze  - لعضو freeze اعمل\n/cancel - إلغاء اشتراك عضو\n/activate - تفعيل اشتراك عضو\n/renew - تجديد اشتراك عضو\n\n📢 الجيم:\n/broadcast - إرسال رسالة لكل الأعضاء\n/prices - عرض وتغيير الأسعار\n/times - عرض وتغيير مواعيد الجيم",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    652,
+    272
+   ],
+   "id": "a45cf73e-4075-495c-bb1f-285e864b3383",
+   "name": "Send a text message1",
+   "webhookId": "dffb6b7f-0437-4b66-847a-df6e781e6ce3",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "operation": "deleteMessage",
+    "chatId": "={{ $json.callback_query.message.chat.id }}",
+    "messageId": "={{ $json.callback_query.message.message_id }}"
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    652,
+    576
+   ],
+   "id": "c891f5a2-9a7f-4b04-8755-7202cf5d81a6",
+   "name": "Delete a chat message",
+   "webhookId": "9cded0a4-5231-48ec-a0d8-28904d177a2a",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    2740
+   ],
+   "id": "6f05b875-d68b-4aec-85ac-65ebf528fd94",
+   "name": "ask-freeze-id",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    2950
+   ],
+   "id": "51027b1d-fad4-4e0e-80d9-364ba27b30d3",
+   "name": "ask-freeze-days",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    3370
+   ],
+   "id": "19d5414f-a3b6-4047-9df2-fab41cc2f4e1",
+   "name": "ask-member-id",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    3790
+   ],
+   "id": "e00a5fdd-580b-4da2-98d3-15c186bb44d4",
+   "name": "ask-cancel-id",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    4000
+   ],
+   "id": "de69ca54-9326-4943-97c7-ad38128544f1",
+   "name": "ask-cancel-reason",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    4420
+   ],
+   "id": "89588bd7-6eca-41ef-9b7e-886a28604071",
+   "name": "ask-activate-id",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    4840
+   ],
+   "id": "617249ef-90fc-4bd5-aacf-df0d0d84567d",
+   "name": "ask-renew-id",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    5050
+   ],
+   "id": "d6387399-33dd-4e64-b5f6-049680ca052a",
+   "name": "ask-renew-plan",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    5260
+   ],
+   "id": "1c4a1c44-f4f0-4a67-8e62-2e530063326b",
+   "name": "ask-renew-method",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    5680
+   ],
+   "id": "e267762d-236d-45f2-adc6-0ea44ae208f4",
+   "name": "ask-broadcast-text",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    6100
+   ],
+   "id": "b70a12ff-7654-476b-b0fc-52f300d78971",
+   "name": "ask-prices-plan",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    6310
+   ],
+   "id": "43aaca15-8c9e-402a-b3d3-275b5ba9652b",
+   "name": "ask-prices-price",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    6940
+   ],
+   "id": "6c1baf7f-89d2-4626-a115-89f2f73a53df",
+   "name": "ask-times-day",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    7150
+   ],
+   "id": "8302a0b6-b788-4255-87ce-c3880e20cbeb",
+   "name": "ask-times-open",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    7360
+   ],
+   "id": "a8d5b4ae-239c-4cc2-ab16-f3d41053a53b",
+   "name": "ask-times-close",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    2320
+   ],
+   "id": "204f9769-19e2-4d05-86d9-a4d8abf2361d",
+   "name": "unknown",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    790,
+    2530
+   ],
+   "id": "fb19b88f-3950-4e01-bbe8-887b29d5c9c8",
+   "name": "cancelled",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    1270
+   ],
+   "id": "17e39468-465e-46f6-9a07-f0ec824717fb",
+   "name": "expiring Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows=$input.all().map(i=>i.json);\nfunction parseDMY(s){var p=String(s||'').trim().split('-');if(p.length!==3)return null;var d=new Date(+p[2],+p[1]-1,+p[0]);if(isNaN(d.getTime())||d.getFullYear()!==+p[2]||d.getMonth()!==+p[1]-1||d.getDate()!==+p[0])return null;return d;}\nconst today=parseDMY($now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy'));\nconst expiring=[],expired=[];\nfor(const r of rows){\n  const end=parseDMY(r.EndDate); if(!end) continue;\n  const st=String(r.Status||'').toLowerCase();\n  const diff=Math.round((end.getTime()-today.getTime())/86400000);\n  if(st==='active'){\n    if(diff<0) expired.push({r,diff});\n    else if(diff<=3) expiring.push({r,diff});\n  } else if(st==='inactive' && diff<=0 && diff>=-7){\n    expired.push({r,diff});\n  }\n}\nlet msg='⏰ الاشتراكات اللي هتخلص\\n\\n';\nif(!expiring.length&&!expired.length){msg+='مفيش اشتراكات هتخلص خلال 3 أيام، ومفيش اشتراكات خلصت. ✅';}\nelse{\n  if(expiring.length){msg+='هيخلص خلال 3 أيام:\\n';for(const e of expiring){msg+='• '+e.r.Name+' ('+e.r.MemberID+') — '+e.r.Plan+' — يخلص '+e.r.EndDate+' ('+(e.diff===0?'النهاردة':e.diff===1?'بكرة':'بعد '+e.diff+' أيام')+')\\n';}msg+='\\n';}\n  if(expired.length){msg+='خلص بالفعل:\\n';for(const e of expired){msg+='• '+e.r.Name+' ('+e.r.MemberID+') — '+e.r.Plan+' — خلص '+e.r.EndDate+'\\n';}}\n}\nreturn [{json:{chatId:1198869874,message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    1270
+   ],
+   "id": "9268dfcd-8e5a-4cc3-bede-3622756b6a4b",
+   "name": "expiring Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    1270
+   ],
+   "id": "96d3b67a-ff70-4beb-99fa-c201f2127ea6",
+   "name": "expiring Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Payments",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1189118673",
+     "mode": "list",
+     "value": "gid=1189118673"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    1480
+   ],
+   "id": "3302e012-135a-4773-a4a5-953db4b8a47a",
+   "name": "income Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows=$input.all().map(i=>i.json);\nconst now=$now.setZone('Africa/Cairo');\nconst todayStr=now.toFormat('dd-MM-yyyy');\nconst monthStr=now.toFormat('MM-yyyy');\nlet tTotal=0,tCount=0,mTotal=0,mCount=0;\nfor(const r of rows){\n  const amt=Number(r.AmountPaid||0);\n  const d=String(r.Date||'').trim();\n  if(!d) continue;\n  if(d===todayStr){tTotal+=amt;tCount++;}\n  if(d.slice(3)===monthStr){mTotal+=amt;mCount++;}\n}\nconst msg='💰 دخل الجيم\\n\\nالنهاردة ('+todayStr+'): '+tTotal+' جنيه ('+tCount+' مدفوعات)\\nالشهر ده ('+monthStr+'): '+mTotal+' جنيه ('+mCount+' مدفوعات)';\nreturn [{json:{chatId:1198869874,message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    1480
+   ],
+   "id": "19b0cfa1-6a7e-46b4-b99f-52322168a41a",
+   "name": "income Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    1480
+   ],
+   "id": "c672c598-a6c0-4bcb-84fe-bfe1e6431882",
+   "name": "income Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Attendance",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=902678261",
+     "mode": "list",
+     "value": "gid=902678261"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    1690
+   ],
+   "id": "b781d153-a0f4-4854-ac80-b53e1a15d9da",
+   "name": "today Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows=$input.all().map(i=>i.json);\nconst todayStr=$now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy');\nconst list=rows.filter(r=>String(r.Date||'').trim()===todayStr);\nlet msg='🚶 مين دخل الجيم النهاردة ('+todayStr+')\\n\\n';\nif(!list.length){msg+='محدش دخل الجيم النهاردة لسه.';}\nelse{for(const r of list){msg+='• '+r.Name+' ('+r.MemberID+') — '+(r.Time||'')+'\\n';}msg+='\\nالإجمالي: '+list.length+' عضو';}\nreturn [{json:{chatId:1198869874,message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    1690
+   ],
+   "id": "94b22275-2ec3-4292-b87d-d331c79ffe04",
+   "name": "today Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    1690
+   ],
+   "id": "23911065-fc8f-4441-99be-d08894a282ae",
+   "name": "today Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Payments",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1189118673",
+     "mode": "list",
+     "value": "gid=1189118673"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    1900
+   ],
+   "id": "7ef005cc-6206-497a-a3ee-49289a207c01",
+   "name": "new Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows=$input.all().map(i=>i.json);\nconst todayStr=$now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy');\nconst seen=new Set();\nconst list=[];\nfor(const r of rows){\n  if(String(r.Date||'').trim()!==todayStr) continue;\n  const id=String(r.MemberID||'').trim();\n  if(seen.has(id)) continue;\n  seen.add(id);\n  list.push(r);\n}\nlet msg='🆕 الأعضاء الجداد النهاردة ('+todayStr+')\\n\\n';\nif(!list.length){msg+='مفيش أعضاء جداد اتسجلوا النهاردة.';}\nelse{for(const r of list){msg+='• '+r.Name+' ('+r.MemberID+') — '+r.Plan+' — '+r.AmountPaid+' جنيه ('+(r.Method||'')+')\\n';}}\nreturn [{json:{chatId:1198869874,message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    1900
+   ],
+   "id": "22fd4676-e48b-4b1d-a234-ef1843372a0b",
+   "name": "new Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    1900
+   ],
+   "id": "775f11e4-cb7e-40fd-b90a-bba20e3c7dad",
+   "name": "new Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    3580
+   ],
+   "id": "7b154be1-6bf0-4ad8-b5ab-cb7907687f60",
+   "name": "member Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const memberId=$('Router').first().json.memberId;\nconst rows=$input.all().map(i=>i.json);\nconst r=rows.find(x=>String(x.MemberID||'').trim()===memberId);\nif(!r) return [{json:{ok:false,chatId:1198869874,message:'العضو مش موجود. اتأكد من رقم العضوية.'}}];\nfunction parseDMY(s){var p=String(s||'').trim().split('-');if(p.length!==3)return null;var d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d.getTime())?null:d;}\nconst today=parseDMY($now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy'));\nconst end=parseDMY(r.EndDate);\nconst start=parseDMY(r.StartDate);\nconst base=(start&&start>today)?start:today;\nconst daysLeft=end?Math.max(0,Math.round((end.getTime()-base.getTime())/86400000)):0;\nconst msg='👤 بيانات العضو\\n\\nالاسم: '+r.Name+'\\nرقم العضوية: '+r.MemberID+'\\nالتليفون: '+(r.Phone||'')+'\\nالباقة: '+(r.Plan||'')+'\\nالحالة: '+(r.Status||'')+'\\nمن: '+(r.StartDate||'')+' لـ: '+(r.EndDate||'')+'\\nفاضل: '+daysLeft+' يوم\\nأيام freeze المتبقية: '+Number(r.FreezeRemain||0)+'\\nجلسات spa المتبقية: '+Number(r.SpaRemain||0);\nreturn [{json:{ok:true,chatId:1198869874,message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    3580
+   ],
+   "id": "4c091199-75c9-4b47-97c0-6fc908109ef2",
+   "name": "member Find"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    3580
+   ],
+   "id": "768fbda9-f37d-4392-ab54-c3c62ff09281",
+   "name": "member Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    3160
+   ],
+   "id": "a18b84c5-1062-465f-b146-3a7669a044f3",
+   "name": "freeze Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const memberId=$('Router').first().json.memberId;\nconst rows=$input.all().map(i=>i.json);\nconst r=rows.find(x=>String(x.MemberID||'').trim()===memberId);\nif(!r) return [{json:{ok:false,found:false,message:'العضو مش موجود. اتأكد من رقم العضوية.'}}];\nreturn [{json:{ok:true,found:true,memberId:String(r.MemberID).trim(),name:String(r.Name||''),plan:String(r.Plan||''),status:String(r.Status||''),startDate:String(r.StartDate||''),endDate:String(r.EndDate||''),freezeUsedDays:Number(r.FreezeUsedDays||0),freezeRemain:Number(r.FreezeRemain||0),freezeEnd:String(r.FreezeEnd||'')}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    3160
+   ],
+   "id": "a1643d35-f142-4c0b-a2f1-b0c264416b39",
+   "name": "freeze Find"
+  },
+  {
+   "parameters": {
+    "jsCode": "const m=$input.first().json;\nconst days=$('Router').first().json.days;\nif(!m.found) return [{json:{ok:false,chatId:1198869874,message:m.message}}];\nconst st=String(m.status||'').toLowerCase();\nif(st!=='active'&&st!=='frozen') return [{json:{ok:false,chatId:1198869874,message:'الـ freeze متاح بس للاشتراكات النشطة. حالة العضو: '+m.status}}];\nif(days>m.freezeRemain) return [{json:{ok:false,chatId:1198869874,message:'فاضل بس '+m.freezeRemain+' يوم freeze للعضو ده.'}}];\nfunction parseDMY(s){var p=String(s||'').split('-');if(p.length!==3)return null;var d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d.getTime())?null:d;}\nfunction fmtDMY(d){return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}\nconst today=parseDMY($now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy'));\nconst start=parseDMY(m.startDate);\nconst oldEnd=parseDMY(m.freezeEnd);\nlet base=today;\nif(start&&start>base)base=start;\nif(oldEnd&&oldEnd>base)base=oldEnd;\nconst newFreezeEnd=new Date(base);newFreezeEnd.setDate(newFreezeEnd.getDate()+days);\nconst freezeEnd=fmtDMY(newFreezeEnd);\nconst oldEndDate=parseDMY(m.endDate);\nif(!oldEndDate) return [{json:{ok:false,chatId:1198869874,message:'العضو ده ملهوش تاريخ انتهاء.'}}];\nconst newEndDate=new Date(oldEndDate);newEndDate.setDate(newEndDate.getDate()+days);\nreturn [{json:{ok:true,valid:true,chatId:1198869874,memberId:m.memberId,name:m.name,days,freezeEnd,freezeUsedDays:m.freezeUsedDays+days,freezeRemain:m.freezeRemain-days,endDate:fmtDMY(newEndDate),message:'❄️ تم تجميد اشتراك '+m.name+' لمدة '+days+' يوم، حتى '+freezeEnd+' — تاريخ الانتهاء الجديد: '+fmtDMY(newEndDate)+' — فاضل '+(m.freezeRemain-days)+' يوم freeze.'}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1210,
+    3160
+   ],
+   "id": "d908892a-6e0d-4d93-bb1c-9082220c0676",
+   "name": "freeze Calc"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "f373f5a5-03fa-4b67-9e5e-787c07c5d1a5",
+       "leftValue": "={{ $json.ok }}",
+       "operator": {
+        "operation": "equals",
+        "type": "boolean"
+       },
+       "rightValue": true
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1420,
+    3160
+   ],
+   "id": "336d578a-9e76-4962-8e96-07063db3e4b6",
+   "name": "freeze If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "MemberID"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberID",
+       "id": "MemberID",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Name",
+       "id": "Name",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Phone",
+       "id": "Phone",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Birthday",
+       "id": "Birthday",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "EndDate",
+       "id": "EndDate",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Status",
+       "id": "Status",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "TelegramChatId",
+       "id": "TelegramChatId",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeUsedDays",
+       "id": "FreezeUsedDays",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeRemain",
+       "id": "FreezeRemain",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeEnd",
+       "id": "FreezeEnd",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaUsedDays",
+       "id": "SpaUsedDays",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaRemain",
+       "id": "SpaRemain",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "MemberID": "={{ $json.memberId }}",
+      "FreezeEnd": "={{ $json.freezeEnd }}",
+      "FreezeRemain": "={{ $json.freezeRemain }}",
+      "FreezeUsedDays": "={{ $json.freezeUsedDays }}",
+      "EndDate": "={{ $json.endDate }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1630,
+    3160
+   ],
+   "id": "ff34549d-fafc-43c8-95ec-6b15f4963526",
+   "name": "freeze Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('freeze Calc').first().json.chatId }}",
+    "text": "={{ $('freeze Calc').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1840,
+    3160
+   ],
+   "id": "9d55e7a5-62cf-44e9-b9a9-f3b72bc0b5eb",
+   "name": "freeze Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    4210
+   ],
+   "id": "5f5c1213-db36-4382-9d64-6697e76e7861",
+   "name": "cancel Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const memberId=$('Router').first().json.memberId;\nconst rows=$input.all().map(i=>i.json);\nconst r=rows.find(x=>String(x.MemberID||'').trim()===memberId);\nif(!r) return [{json:{ok:false,found:false,message:'العضو مش موجود. اتأكد من رقم العضوية.'}}];\nreturn [{json:{ok:true,found:true,memberId:String(r.MemberID).trim(),name:String(r.Name||''),plan:String(r.Plan||''),status:String(r.Status||''),startDate:String(r.StartDate||''),endDate:String(r.EndDate||''),freezeUsedDays:Number(r.FreezeUsedDays||0),freezeRemain:Number(r.FreezeRemain||0),freezeEnd:String(r.FreezeEnd||'')}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    4210
+   ],
+   "id": "5baca485-6bf0-4ecc-827b-48a51c8b6fe5",
+   "name": "cancel Find"
+  },
+  {
+   "parameters": {
+    "jsCode": "const m=$input.first().json;\nconst reason=$('Router').first().json.reason||'';\nif(!m.found) return [{json:{ok:false,chatId:1198869874,message:m.message}}];\nif(String(m.status||'').toLowerCase()==='cancelled') return [{json:{ok:false,chatId:1198869874,message:'اشتراك '+m.name+' ملغي بالفعل.'}}];\nreturn [{json:{ok:true,valid:true,chatId:1198869874,memberId:m.memberId,name:m.name,message:'❌ تم إلغاء اشتراك '+m.name+' ('+m.memberId+'). الحالة بقت Cancelled.'+(reason?'\\nالسبب: '+reason:'')}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1210,
+    4210
+   ],
+   "id": "45c04dd7-1769-41e6-8d0f-eb6025c0baba",
+   "name": "cancel Calc"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "77b08861-c1ed-4cd0-8406-c7e1e61983f2",
+       "leftValue": "={{ $json.ok }}",
+       "operator": {
+        "operation": "equals",
+        "type": "boolean"
+       },
+       "rightValue": true
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1420,
+    4210
+   ],
+   "id": "b4477870-992d-4144-bd79-f647fd239741",
+   "name": "cancel If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "MemberID"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberID",
+       "id": "MemberID",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Name",
+       "id": "Name",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Phone",
+       "id": "Phone",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Birthday",
+       "id": "Birthday",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "EndDate",
+       "id": "EndDate",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Status",
+       "id": "Status",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "TelegramChatId",
+       "id": "TelegramChatId",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeUsedDays",
+       "id": "FreezeUsedDays",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeRemain",
+       "id": "FreezeRemain",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeEnd",
+       "id": "FreezeEnd",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaUsedDays",
+       "id": "SpaUsedDays",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaRemain",
+       "id": "SpaRemain",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "MemberID": "={{ $json.memberId }}",
+      "Status": "Cancelled"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1630,
+    4210
+   ],
+   "id": "d98e3e68-edd1-4f57-8f81-f11d8a71986a",
+   "name": "cancel Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('cancel Calc').first().json.chatId }}",
+    "text": "={{ $('cancel Calc').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1840,
+    4210
+   ],
+   "id": "3fcbc19f-7fc9-40f4-9540-89562e2d208b",
+   "name": "cancel Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    4630
+   ],
+   "id": "d7022cad-d9d6-4e8a-a2c9-061e29217838",
+   "name": "activate Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const memberId=$('Router').first().json.memberId;\nconst rows=$input.all().map(i=>i.json);\nconst r=rows.find(x=>String(x.MemberID||'').trim()===memberId);\nif(!r) return [{json:{ok:false,found:false,message:'العضو مش موجود. اتأكد من رقم العضوية.'}}];\nreturn [{json:{ok:true,found:true,memberId:String(r.MemberID).trim(),name:String(r.Name||''),plan:String(r.Plan||''),status:String(r.Status||''),startDate:String(r.StartDate||''),endDate:String(r.EndDate||''),freezeUsedDays:Number(r.FreezeUsedDays||0),freezeRemain:Number(r.FreezeRemain||0),freezeEnd:String(r.FreezeEnd||'')}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    4630
+   ],
+   "id": "435fb955-595a-4664-b293-91be375f2494",
+   "name": "activate Find"
+  },
+  {
+   "parameters": {
+    "jsCode": "const m=$input.first().json;\nif(!m.found) return [{json:{ok:false,chatId:1198869874,message:m.message}}];\nif(String(m.status||'').toLowerCase()==='active') return [{json:{ok:false,chatId:1198869874,message:'اشتراك '+m.name+' مفعّل بالفعل.'}}];\nreturn [{json:{ok:true,valid:true,chatId:1198869874,memberId:m.memberId,name:m.name,message:'✅ تم تفعيل اشتراك '+m.name+' ('+m.memberId+'). الحالة بقت Active.'}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1210,
+    4630
+   ],
+   "id": "71d22186-7317-4719-b903-8109fdc29bd9",
+   "name": "activate Calc"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "ff2eca50-cb17-4a24-bd14-a101f223dd79",
+       "leftValue": "={{ $json.ok }}",
+       "operator": {
+        "operation": "equals",
+        "type": "boolean"
+       },
+       "rightValue": true
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1420,
+    4630
+   ],
+   "id": "85b50ad6-5279-46e0-a7c7-bfc449dd5f48",
+   "name": "activate If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "MemberID"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberID",
+       "id": "MemberID",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Name",
+       "id": "Name",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Phone",
+       "id": "Phone",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Birthday",
+       "id": "Birthday",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "EndDate",
+       "id": "EndDate",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Status",
+       "id": "Status",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "TelegramChatId",
+       "id": "TelegramChatId",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeUsedDays",
+       "id": "FreezeUsedDays",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeRemain",
+       "id": "FreezeRemain",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeEnd",
+       "id": "FreezeEnd",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaUsedDays",
+       "id": "SpaUsedDays",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaRemain",
+       "id": "SpaRemain",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "MemberID": "={{ $json.memberId }}",
+      "Status": "Active"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1630,
+    4630
+   ],
+   "id": "1de6b02c-e6a0-4ee3-995a-02f7008dbd06",
+   "name": "activate Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('activate Calc').first().json.chatId }}",
+    "text": "={{ $('activate Calc').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1840,
+    4630
+   ],
+   "id": "b815c26d-d0d1-4628-a953-270f8101d3a1",
+   "name": "activate Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    5470
+   ],
+   "id": "3b6e726a-8a44-4fd3-bd60-44975cde52cc",
+   "name": "renew Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const memberId=$('Router').first().json.memberId;\nconst rows=$input.all().map(i=>i.json);\nconst r=rows.find(x=>String(x.MemberID||'').trim()===memberId);\nif(!r) return [{json:{ok:false,found:false,message:'العضو مش موجود. اتأكد من رقم العضوية.'}}];\nreturn [{json:{ok:true,found:true,memberId:String(r.MemberID).trim(),name:String(r.Name||''),plan:String(r.Plan||''),status:String(r.Status||''),startDate:String(r.StartDate||''),endDate:String(r.EndDate||''),freezeUsedDays:Number(r.FreezeUsedDays||0),freezeRemain:Number(r.FreezeRemain||0),freezeEnd:String(r.FreezeEnd||'')}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    5470
+   ],
+   "id": "67cd5edd-c3b7-4855-8de7-76cbd47c4dcb",
+   "name": "renew Find"
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "prices",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1607356651",
+     "mode": "list",
+     "value": "gid=1607356651"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1210,
+    5470
+   ],
+   "id": "b8947ad8-a500-4dd8-8cd8-b2419558d7ff",
+   "name": "renew Prices",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const m=$('renew Find').first().json;\nconst p=$('Router').first().json;\nconst priceRows=$input.all().map(i=>i.json).filter(x=>String(x.plan||'').trim());\nif(!m.found) return [{json:{ok:false,chatId:1198869874,message:m.message}}];\nfunction planKeyOf(s){var k=String(s||'').trim().toLowerCase().replace(/\\s+/g,'');if(k==='monthly'||k==='1month')return 'monthly';if(k==='3months'||k==='3month')return '3months';if(k==='6months'||k==='6month')return '6months';if(k==='yearly'||k==='1year')return 'yearly';return k;}\nlet planKey=planKeyOf(p.plan||'');\nif(!planKey) planKey=planKeyOf(m.plan);\nconst daysMap={monthly:30,'3months':90,'6months':180,yearly:365};\nconst planLabels={monthly:'شهري','3months':'3 شهور','6months':'6 شهور',yearly:'سنوي'};\nif(!daysMap[planKey]) return [{json:{ok:false,chatId:1198869874,message:'الباقة مش صح. الباقات: monthly, 3months, 6months, yearly.'}}];\nconst prow=priceRows.find(x=>planKeyOf(x.plan)===planKey);\nconst freeze=prow?Number(prow.freeze||0):0;\nconst spa=prow?Number(prow.spa||0):0;\nconst price=prow?Number(prow.prices||0):0;\nfunction parseDMY(s){var p=String(s||'').trim().split('-');if(p.length!==3)return null;var d=new Date(+p[2],+p[1]-1,+p[0]);if(isNaN(d.getTime())||d.getFullYear()!==+p[2]||d.getMonth()!==+p[1]-1||d.getDate()!==+p[0])return null;return d;}\nfunction fmtDMY(d){return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}\nconst today=parseDMY($now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy'));\nconst startInput=parseDMY(p.startDate||'');\nif(p.startDate&&!startInput) return [{json:{ok:false,chatId:1198869874,message:'تاريخ البداية مش صح. اكتبه يوم-شهر-سنة — مثال: 31-01-2027.'}}];\nconst start=startInput||today;\nconst newEnd=new Date(start);newEnd.setDate(newEnd.getDate()+daysMap[planKey]);\nconst method=p.method||'Cash';\nconst amount=price;\nif(!price) return [{json:{ok:false,chatId:1198869874,message:'سعر الباقة '+planLabels[planKey]+' مش موجود في تاب prices.'}}];\nconst invoiceNo='INV-'+$now.setZone('Africa/Cairo').toFormat('yyyyMMdd')+'-'+m.memberId;\nconst payStatus='Paid';\nlet msg='🔄 تم تجديد اشتراك '+m.name+' ('+m.memberId+')\\nالباقة: '+planLabels[planKey]+'\\nمن: '+fmtDMY(start)+' لـ: '+fmtDMY(newEnd)+'\\nأيام freeze: '+freeze+' — جلسات spa: '+spa;\nmsg+='\\nالمبلغ: '+amount+' جنيه ('+method+')\\nالفاتورة: '+invoiceNo;\nreturn [{json:{ok:true,valid:true,chatId:1198869874,memberId:m.memberId,name:m.name,plan:planKey,planLabel:planLabels[planKey],startDate:fmtDMY(start),endDate:fmtDMY(newEnd),status:'Active',freezeRemain:freeze,freezeUsedDays:0,spaRemain:spa,spaUsedDays:0,amount,price,method,invoiceNo,payStatus,date:fmtDMY(today),message:msg}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1420,
+    5470
+   ],
+   "id": "1a8044aa-9177-4bd1-8dac-8eeb1ff4dbd9",
+   "name": "renew Calc"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "4c050fed-3353-4549-a864-971bde9b1cbc",
+       "leftValue": "={{ $json.ok }}",
+       "operator": {
+        "operation": "equals",
+        "type": "boolean"
+       },
+       "rightValue": true
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1630,
+    5470
+   ],
+   "id": "42bee5e7-fed5-430f-a0b4-41cebf8ed9e1",
+   "name": "renew If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "MemberID"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberID",
+       "id": "MemberID",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Name",
+       "id": "Name",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Phone",
+       "id": "Phone",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Birthday",
+       "id": "Birthday",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "EndDate",
+       "id": "EndDate",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Status",
+       "id": "Status",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "TelegramChatId",
+       "id": "TelegramChatId",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeUsedDays",
+       "id": "FreezeUsedDays",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeRemain",
+       "id": "FreezeRemain",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "FreezeEnd",
+       "id": "FreezeEnd",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaUsedDays",
+       "id": "SpaUsedDays",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "SpaRemain",
+       "id": "SpaRemain",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "MemberID": "={{ $json.memberId }}",
+      "Plan": "={{ $json.plan }}",
+      "StartDate": "={{ $json.startDate }}",
+      "EndDate": "={{ $json.endDate }}",
+      "Status": "={{ $json.status }}",
+      "FreezeRemain": "={{ $json.freezeRemain }}",
+      "FreezeUsedDays": "={{ $json.freezeUsedDays }}",
+      "SpaRemain": "={{ $json.spaRemain }}",
+      "SpaUsedDays": "={{ $json.spaUsedDays }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1840,
+    5470
+   ],
+   "id": "9b0a2b16-f72f-43e4-a6e6-c0db5ca9a876",
+   "name": "renew Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "9cf2bdc8-8591-4add-b1ec-0091a985681d",
+       "leftValue": "={{ ($('renew Calc').first().json.amount || 0) > 0 }}",
+       "operator": {
+        "operation": "equals",
+        "type": "boolean"
+       },
+       "rightValue": true
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    2050,
+    5470
+   ],
+   "id": "310a2c76-ad1a-41ce-89ab-495237dd5591",
+   "name": "renew If amount"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberID",
+       "id": "MemberID",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Name",
+       "id": "Name",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "AmountPaid",
+       "id": "AmountPaid",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Method",
+       "id": "Method",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Date",
+       "id": "Date",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "InvoiceNo",
+       "id": "InvoiceNo",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Status",
+       "id": "Status",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "MemberID": "={{ $('renew Calc').first().json.memberId }}",
+      "Name": "={{ $('renew Calc').first().json.name }}",
+      "Plan": "={{ $('renew Calc').first().json.plan }}",
+      "AmountPaid": "={{ $('renew Calc').first().json.amount }}",
+      "Method": "={{ $('renew Calc').first().json.method }}",
+      "Date": "={{ $('renew Calc').first().json.date }}",
+      "InvoiceNo": "={{ $('renew Calc').first().json.invoiceNo }}",
+      "Status": "={{ $('renew Calc').first().json.payStatus }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "append",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Payments",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1189118673",
+     "mode": "list",
+     "value": "gid=1189118673"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    2260,
+    5470
+   ],
+   "id": "f7759d49-894c-4ff7-a1a4-48c9434ac04c",
+   "name": "renew Append",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('renew Calc').first().json.chatId }}",
+    "text": "={{ $('renew Calc').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    2470,
+    5470
+   ],
+   "id": "0fbde5c4-d7f5-4a1e-94a7-1298d8aa6d2b",
+   "name": "renew Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "Members",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+     "mode": "list",
+     "value": "gid=0"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    5890
+   ],
+   "id": "73c2ae26-29e7-4d09-adea-f06fce7b64cb",
+   "name": "broadcast Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const p=$('Router').first().json;\nconst rows=$input.all().map(i=>i.json);\nconst items=[];\nlet count=0;\nfor(const r of rows){\n  const cid=String(r.TelegramChatId||'').trim();\n  if(!cid) continue;\n  count++;\n  items.push({json:{chatId:cid,message:p.message,kind:'member'}});\n}\nif(!count) items.push({json:{chatId:1198869874,message:'مفيش أعضاء مربوطين بالبوت، فمفيش حد يتبعتله الرسالة.',kind:'manager'}});\nelse items.push({json:{chatId:1198869874,message:'✅ اتبعتت الرسالة لـ '+count+' عضو.',kind:'manager'}});\nreturn items;"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    5890
+   ],
+   "id": "f9b10cfe-a3ab-4248-a871-b392f88d3bc6",
+   "name": "broadcast Code"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "8ecf078a-8cb3-4aec-a2bd-b2c675618a3d",
+       "leftValue": "={{ $json.kind }}",
+       "operator": {
+        "operation": "equals",
+        "type": "string"
+       },
+       "rightValue": "manager"
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1210,
+    5890
+   ],
+   "id": "e146545a-43b9-4081-9c7c-280982366ead",
+   "name": "is manager message"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1420,
+    5890
+   ],
+   "id": "0203c55c-53a3-4f1b-b891-f9059e7af108",
+   "name": "broadcast Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1420,
+    6110
+   ],
+   "id": "3c12913a-edc3-44ea-a272-7cd8c41c549e",
+   "name": "Send broadcast confirm",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "prices",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1607356651",
+     "mode": "list",
+     "value": "gid=1607356651"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    6520
+   ],
+   "id": "96c61848-db73-4ae4-b45a-2cbb5e8d9244",
+   "name": "prices show Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const r=$('Router').first().json;\nconst rows=$input.all().map(i=>i.json).filter(x=>String(x.plan||'').trim());\nfunction planKeyOf(s){var k=String(s||'').trim().toLowerCase().replace(/\\s+/g,'');if(k==='monthly'||k==='1month')return 'monthly';if(k==='3months'||k==='3month')return '3months';if(k==='6months'||k==='6month')return '6months';if(k==='yearly'||k==='1year')return 'yearly';return k;}\nconst labels={monthly:'شهري','3months':'3 شهور','6months':'6 شهور',yearly:'سنوي'};\nif(r.route==='prices-show'){\n  let msg='💰 أسعار الاشتراكات\\n\\n';\n  for(const row of rows){const k=planKeyOf(row.plan);msg+='• '+(labels[k]||row.plan)+': '+(row.prices||0)+' جنيه — freeze '+(row.freeze||0)+' يوم — spa '+(row.spa||0)+' جلسة\\n';}\n  return [{json:{ok:true,chatId:1198869874,message:msg,action:'none'}}];\n}\nconst k=planKeyOf(r.plan);\nif(!labels[k]) return [{json:{ok:false,chatId:1198869874,message:'الباقة مش صح.',action:'none'}}];\nreturn [{json:{ok:true,chatId:1198869874,message:'✅ تم تغيير سعر '+labels[k]+' إلى '+r.price+' جنيه.',action:'change',plan:k,price:r.price}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    6520
+   ],
+   "id": "808640a0-53d9-4fe0-a43d-1ee6bb84d4f2",
+   "name": "prices show Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    6520
+   ],
+   "id": "ef6d08ca-0a84-4933-9ef9-8eaca5f07b18",
+   "name": "prices show Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "times",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=538886387",
+     "mode": "list",
+     "value": "gid=538886387"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    7570
+   ],
+   "id": "b140a8b1-a917-435e-8a77-54967079f36d",
+   "name": "times show Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const r=$('Router').first().json;\nconst rows=$input.all().map(i=>i.json).filter(x=>String(x.day||'').trim());\nif(r.route==='times-show'){\n  let msg='🕒 مواعيد الجيم\\n\\n';\n  for(const row of rows){msg+='• '+row.day+': '+(row.open||'')+' - '+(row.close||'')+'\\n';}\n  return [{json:{ok:true,chatId:1198869874,message:msg,action:'none'}}];\n}\nconst row=rows.find(x=>String(x.day||'').trim()===String(r.day||'').trim());\nif(!row) return [{json:{ok:false,chatId:1198869874,message:'اليوم مش موجود في جدول المواعيد.',action:'none'}}];\nreturn [{json:{ok:true,chatId:1198869874,message:'✅ تم تغيير مواعيد '+r.day+' إلى '+r.open+' - '+r.close+'.',action:'change',day:r.day,open:r.open,close:r.close}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    7570
+   ],
+   "id": "07b8a21c-be9a-4dd2-a121-c99d51a6263e",
+   "name": "times show Code"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $json.chatId }}",
+    "text": "={{ $json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1210,
+    7570
+   ],
+   "id": "ae0d2f1c-3328-45dc-82b9-00189a5b951e",
+   "name": "times show Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "prices",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1607356651",
+     "mode": "list",
+     "value": "gid=1607356651"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    6730
+   ],
+   "id": "3207082e-57df-44f7-a5a9-dc0922ada23c",
+   "name": "prices change Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const r=$('Router').first().json;\nconst rows=$input.all().map(i=>i.json).filter(x=>String(x.plan||'').trim());\nfunction planKeyOf(s){var k=String(s||'').trim().toLowerCase().replace(/\\s+/g,'');if(k==='monthly'||k==='1month')return 'monthly';if(k==='3months'||k==='3month')return '3months';if(k==='6months'||k==='6month')return '6months';if(k==='yearly'||k==='1year')return 'yearly';return k;}\nconst labels={monthly:'شهري','3months':'3 شهور','6months':'6 شهور',yearly:'سنوي'};\nif(r.route==='prices-show'){\n  let msg='💰 أسعار الاشتراكات\\n\\n';\n  for(const row of rows){const k=planKeyOf(row.plan);msg+='• '+(labels[k]||row.plan)+': '+(row.prices||0)+' جنيه — freeze '+(row.freeze||0)+' يوم — spa '+(row.spa||0)+' جلسة\\n';}\n  return [{json:{ok:true,chatId:1198869874,message:msg,action:'none'}}];\n}\nconst k=planKeyOf(r.plan);\nif(!labels[k]) return [{json:{ok:false,chatId:1198869874,message:'الباقة مش صح.',action:'none'}}];\nreturn [{json:{ok:true,chatId:1198869874,message:'✅ تم تغيير سعر '+labels[k]+' إلى '+r.price+' جنيه.',action:'change',plan:k,price:r.price}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    6730
+   ],
+   "id": "2c9699cd-6ff3-4008-bf79-c9ac3b133b11",
+   "name": "prices change Code"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "0afeb3c5-e3f2-457c-8295-c6e9a229957d",
+       "leftValue": "={{ $json.action }}",
+       "operator": {
+        "operation": "equals",
+        "type": "string"
+       },
+       "rightValue": "change"
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1210,
+    6730
+   ],
+   "id": "f46dd9e3-f355-460e-8f8e-6d3bab30ffc7",
+   "name": "prices change If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "plan"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "plan",
+       "id": "plan",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "freeze",
+       "id": "freeze",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "prices",
+       "id": "prices",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "spa",
+       "id": "spa",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "plan": "={{ $json.plan }}",
+      "prices": "={{ $json.price }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "prices",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=1607356651",
+     "mode": "list",
+     "value": "gid=1607356651"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1420,
+    6730
+   ],
+   "id": "5270f350-c933-484d-b19c-85e1d4bde508",
+   "name": "prices change Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('prices change Code').first().json.chatId }}",
+    "text": "={{ $('prices change Code').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1630,
+    6730
+   ],
+   "id": "df10badf-00e9-4f9a-b962-e3eb0cd106c4",
+   "name": "prices change Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "times",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=538886387",
+     "mode": "list",
+     "value": "gid=538886387"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    790,
+    7780
+   ],
+   "id": "a2faf204-45ff-40e0-b1a4-5cefd5a83d51",
+   "name": "times change Get",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const r=$('Router').first().json;\nconst rows=$input.all().map(i=>i.json).filter(x=>String(x.day||'').trim());\nif(r.route==='times-show'){\n  let msg='🕒 مواعيد الجيم\\n\\n';\n  for(const row of rows){msg+='• '+row.day+': '+(row.open||'')+' - '+(row.close||'')+'\\n';}\n  return [{json:{ok:true,chatId:1198869874,message:msg,action:'none'}}];\n}\nconst row=rows.find(x=>String(x.day||'').trim()===String(r.day||'').trim());\nif(!row) return [{json:{ok:false,chatId:1198869874,message:'اليوم مش موجود في جدول المواعيد.',action:'none'}}];\nreturn [{json:{ok:true,chatId:1198869874,message:'✅ تم تغيير مواعيد '+r.day+' إلى '+r.open+' - '+r.close+'.',action:'change',day:r.day,open:r.open,close:r.close}}];"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    7780
+   ],
+   "id": "c25ce8ff-8a41-4b0b-8963-74a851def768",
+   "name": "times change Code"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "689f3d45-98ea-4f82-b89a-6bfb9b243a5e",
+       "leftValue": "={{ $json.action }}",
+       "operator": {
+        "operation": "equals",
+        "type": "string"
+       },
+       "rightValue": "change"
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    1210,
+    7780
+   ],
+   "id": "7b58f738-041d-412e-8a98-c4272073641f",
+   "name": "times change If"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "day"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "day",
+       "id": "day",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "open",
+       "id": "open",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "close",
+       "id": "close",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "day": "={{ $json.day }}",
+      "open": "={{ $json.open }}",
+      "close": "={{ $json.close }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "times",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=538886387",
+     "mode": "list",
+     "value": "gid=538886387"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1420,
+    7780
+   ],
+   "id": "77214ed7-4137-49b6-b148-1f3c765c73ac",
+   "name": "times change Update",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('times change Code').first().json.chatId }}",
+    "text": "={{ $('times change Code').first().json.message }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   },
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1630,
+    7780
+   ],
+   "id": "21209168-1317-4696-ba1b-6b47c4cb5335",
+   "name": "times change Send",
+   "credentials": {
+    "telegramApi": {
+     "id": "3FLQiZmPV35JXTQb",
+     "name": "manger_gym"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "BotState",
+     "mode": "list",
+     "value": "BotState"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    200,
+    368
+   ],
+   "id": "da62d97b-9c57-4722-86de-36318a6b1a78",
+   "name": "Get BotState",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "1fd31526-018a-40df-9ba7-5261e5b44440",
+       "leftValue": "={{ $json._stateRow }}",
+       "operator": {
+        "operation": "gt",
+        "type": "number"
+       },
+       "rightValue": 0
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     }
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    380,
+    560
+   ],
+   "id": "5ebbaa73-41cb-42a3-bead-302927be3a3c",
+   "name": "If has state row"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "ChatId"
+     ],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "ChatId",
+       "id": "ChatId",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Step",
+       "id": "Step",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberId",
+       "id": "MemberId",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Day",
+       "id": "Day",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Open",
+       "id": "Open",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Updated",
+       "id": "Updated",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "ChatId": "={{ $json.chatId }}",
+      "Step": "={{ $json._state.step }}",
+      "MemberId": "={{ $json._state.memberId }}",
+      "Plan": "={{ $json._state.plan }}",
+      "Day": "={{ $json._state.day }}",
+      "Open": "={{ $json._state.open }}",
+      "StartDate": "={{ $json._state.startDate }}",
+      "Updated": "={{ $now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy HH:mm') }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "update",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "BotState",
+     "mode": "list",
+     "value": "BotState"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    560,
+    480
+   ],
+   "id": "014915c2-4243-447a-9901-f8c3a805f539",
+   "name": "Update BotState",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "columns": {
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "ChatId",
+       "id": "ChatId",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Step",
+       "id": "Step",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "MemberId",
+       "id": "MemberId",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Plan",
+       "id": "Plan",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Day",
+       "id": "Day",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Open",
+       "id": "Open",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "StartDate",
+       "id": "StartDate",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "Updated",
+       "id": "Updated",
+       "removed": false,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "ChatId": "={{ $json.chatId }}",
+      "Step": "={{ $json._state.step }}",
+      "MemberId": "={{ $json._state.memberId }}",
+      "Plan": "={{ $json._state.plan }}",
+      "Day": "={{ $json._state.day }}",
+      "Open": "={{ $json._state.open }}",
+      "StartDate": "={{ $json._state.startDate }}",
+      "Updated": "={{ $now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy HH:mm') }}"
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "cachedResultName": "Gym System",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+     "mode": "list",
+     "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+    },
+    "operation": "append",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "cachedResultName": "BotState",
+     "mode": "list",
+     "value": "BotState"
+    }
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    560,
+    640
+   ],
+   "id": "769fd671-1ca7-4935-9c94-35530b4fab31",
+   "name": "Append BotState",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "FBK3rQkQ2b1vQZA7",
+     "name": "Google Sheets account"
+    }
+   },
+   "onError": "continueRegularOutput"
+  }
+ ],
+ "connections": {
+  "expiring Get": {
+   "main": [
+    [
+     {
+      "node": "expiring Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "expiring Code": {
+   "main": [
+    [
+     {
+      "node": "expiring Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "income Get": {
+   "main": [
+    [
+     {
+      "node": "income Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "income Code": {
+   "main": [
+    [
+     {
+      "node": "income Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "today Get": {
+   "main": [
+    [
+     {
+      "node": "today Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "today Code": {
+   "main": [
+    [
+     {
+      "node": "today Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "new Get": {
+   "main": [
+    [
+     {
+      "node": "new Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "new Code": {
+   "main": [
+    [
+     {
+      "node": "new Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "member Get": {
+   "main": [
+    [
+     {
+      "node": "member Find",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "member Find": {
+   "main": [
+    [
+     {
+      "node": "member Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "freeze Get": {
+   "main": [
+    [
+     {
+      "node": "freeze Find",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "freeze Find": {
+   "main": [
+    [
+     {
+      "node": "freeze Calc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "freeze Calc": {
+   "main": [
+    [
+     {
+      "node": "freeze If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "freeze If": {
+   "main": [
+    [
+     {
+      "node": "freeze Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "freeze Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "freeze Update": {
+   "main": [
+    [
+     {
+      "node": "freeze Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cancel Get": {
+   "main": [
+    [
+     {
+      "node": "cancel Find",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cancel Find": {
+   "main": [
+    [
+     {
+      "node": "cancel Calc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cancel Calc": {
+   "main": [
+    [
+     {
+      "node": "cancel If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cancel If": {
+   "main": [
+    [
+     {
+      "node": "cancel Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "cancel Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cancel Update": {
+   "main": [
+    [
+     {
+      "node": "cancel Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "activate Get": {
+   "main": [
+    [
+     {
+      "node": "activate Find",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "activate Find": {
+   "main": [
+    [
+     {
+      "node": "activate Calc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "activate Calc": {
+   "main": [
+    [
+     {
+      "node": "activate If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "activate If": {
+   "main": [
+    [
+     {
+      "node": "activate Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "activate Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "activate Update": {
+   "main": [
+    [
+     {
+      "node": "activate Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Get": {
+   "main": [
+    [
+     {
+      "node": "renew Find",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Find": {
+   "main": [
+    [
+     {
+      "node": "renew Prices",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Prices": {
+   "main": [
+    [
+     {
+      "node": "renew Calc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Calc": {
+   "main": [
+    [
+     {
+      "node": "renew If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew If": {
+   "main": [
+    [
+     {
+      "node": "renew Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "renew Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Update": {
+   "main": [
+    [
+     {
+      "node": "renew If amount",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew If amount": {
+   "main": [
+    [
+     {
+      "node": "renew Append",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "renew Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "renew Append": {
+   "main": [
+    [
+     {
+      "node": "renew Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "broadcast Get": {
+   "main": [
+    [
+     {
+      "node": "broadcast Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "broadcast Code": {
+   "main": [
+    [
+     {
+      "node": "is manager message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "is manager message": {
+   "main": [
+    [
+     {
+      "node": "Send broadcast confirm",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "broadcast Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices show Get": {
+   "main": [
+    [
+     {
+      "node": "prices show Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices show Code": {
+   "main": [
+    [
+     {
+      "node": "prices show Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times show Get": {
+   "main": [
+    [
+     {
+      "node": "times show Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times show Code": {
+   "main": [
+    [
+     {
+      "node": "times show Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices change Get": {
+   "main": [
+    [
+     {
+      "node": "prices change Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices change Code": {
+   "main": [
+    [
+     {
+      "node": "prices change If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices change If": {
+   "main": [
+    [
+     {
+      "node": "prices change Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "prices change Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "prices change Update": {
+   "main": [
+    [
+     {
+      "node": "prices change Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times change Get": {
+   "main": [
+    [
+     {
+      "node": "times change Code",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times change Code": {
+   "main": [
+    [
+     {
+      "node": "times change If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times change If": {
+   "main": [
+    [
+     {
+      "node": "times change Update",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "times change Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "times change Update": {
+   "main": [
+    [
+     {
+      "node": "times change Send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram Trigger": {
+   "main": [
+    [
+     {
+      "node": "Filter",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Filter": {
+   "main": [
+    [
+     {
+      "node": "Get BotState",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Router": {
+   "main": [
+    [
+     {
+      "node": "Switch",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "If has state row",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Switch": {
+   "main": [
+    [
+     {
+      "node": "Send a text message",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Send a text message1",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "expiring Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "income Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "today Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "new Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Delete a chat message",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "unknown",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "cancelled",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-freeze-id",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-freeze-days",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "freeze Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-member-id",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "member Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-cancel-id",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-cancel-reason",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "cancel Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-activate-id",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "activate Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-renew-id",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-renew-plan",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-renew-method",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "renew Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-broadcast-text",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "broadcast Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-prices-plan",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-prices-price",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "prices show Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "prices change Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-times-day",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-times-open",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ask-times-close",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "times show Get",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "times change Get",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get BotState": {
+   "main": [
+    [
+     {
+      "node": "Router",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "If has state row": {
+   "main": [
+    [
+     {
+      "node": "Update BotState",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Append BotState",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "pinData": {},
+ "meta": {
+  "templateCredsSetupCompleted": true,
+  "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203"
+ }
+}

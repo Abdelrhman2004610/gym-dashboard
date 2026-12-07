@@ -1028,41 +1028,41 @@ span.flatpickr-weekday { color: var(--muted); background: transparent; }
     // works while the workflow is listening in the n8n editor. Replace it
     // with the Production URL (…/webhook/gym-register) after activating
     // the workflow.
-    var WEBHOOK_REGISTER_URL = "https://n8n-abdelrhman.me/webhook-test/0fbc5e92-9b3a-4341-a3c4-21a38b922a80";
+    var WEBHOOK_REGISTER_URL = "https://n8n-abdelrhman.me/webhook/0fbc5e92-9b3a-4341-a3c4-21a38b922a80";
     // n8n Web Check webhook (GET ?id=46512 or ?phone=01112222222). Test
     // URL — only works while the workflow is listening in the editor;
     // switch to the Production URL (…/webhook/gym-check) after activating
     // it. Both ID and phone lookups go to this webhook.
-    var WEBHOOK_CHECK_URL = "https://n8n-abdelrhman.me/webhook-test/bdff866e-2697-494b-a0a1-6b9fec67a01c";
+    var WEBHOOK_CHECK_URL = "https://n8n-abdelrhman.me/webhook/bdff866e-2697-494b-a0a1-6b9fec67a01c";
     // n8n Renew webhook — fill this in when the renew workflow exists.
     // It must update the member's EndDate/Plan/Status in the sheet and
     // append the Memberships + Payments rows. Until then renewing shows
     // "Renew is not connected yet" instead of failing silently.
-    var WEBHOOK_RENEW_URL = "https://n8n-abdelrhman.me/webhook-test/9ec8f00e-b8aa-4da8-a2c7-974335383c1f";
+    var WEBHOOK_RENEW_URL = "https://n8n-abdelrhman.me/webhook/9ec8f00e-b8aa-4da8-a2c7-974335383c1f";
     // n8n Freeze webhook — freezes a member from the dashboard Check tab.
     // Test URL — only works while the workflow is listening in the editor;
     // switch to the Production URL (…/webhook/gym-freeze) after activating it.
-    var WEBHOOK_FREEZE_URL = "https://n8n-abdelrhman.me/webhook-test/813e795a-67b1-4932-8ed0-ca083080ec36";
+    var WEBHOOK_FREEZE_URL = "https://n8n-abdelrhman.me/webhook/813e795a-67b1-4932-8ed0-ca083080ec36";
     // n8n Spa webhook — uses spa sessions for a member from the dashboard Spa tab.
     // Test URL — only works while the workflow is listening in the editor;
     // switch to the Production URL after activating it.
-    var WEBHOOK_SPA_URL = "https://n8n-abdelrhman.me/webhook-test/c5e77849-e54c-4ab7-a2bd-83e32fce9d23";
+    var WEBHOOK_SPA_URL = "https://n8n-abdelrhman.me/webhook/c5e77849-e54c-4ab7-a2bd-83e32fce9d23";
     // n8n Invitation webhook — uses invitations for a member from the
     // dashboard Invitations tab. Test URL — only works while the workflow
     // is listening in the editor; switch to the Production URL after activating it.
-    var WEBHOOK_INVITATION_URL = "https://n8n-abdelrhman.me/webhook-test/cdf117c1-3a51-4401-be2b-d24c4a20959c";
+    var WEBHOOK_INVITATION_URL = "https://n8n-abdelrhman.me/webhook/cdf117c1-3a51-4401-be2b-d24c4a20959c";
     // n8n Day Use webhook — a one-day visit (name + phone + payment).
     // Test URL — only works while the workflow is listening in the editor;
     // switch to the Production URL after activating it.
-    var WEBHOOK_DAYUSE_URL = "https://n8n-abdelrhman.me/webhook-test/5fab0683-62b6-4153-8ddf-3d2e6a08dc34";
+    var WEBHOOK_DAYUSE_URL = "https://n8n-abdelrhman.me/webhook/5fab0683-62b6-4153-8ddf-3d2e6a08dc34";
     // n8n Lead webhook — saves a lead (name + phone + source) from the
     // Register page when a source is chosen. Fill in your lead webhook URL
     // here; until then saving a lead shows "Lead is not connected yet".
-    var WEBHOOK_LEAD_URL = "https://n8n-abdelrhman.me/webhook-test/ed051815-9b6a-4ed9-91ee-36989c676643";
+    var WEBHOOK_LEAD_URL = "https://n8n-abdelrhman.me/webhook/ed051815-9b6a-4ed9-91ee-36989c676643";
     // Google Apps Script Web App URL — one script serves the prices
     // and the next sequential MemberID. Same /exec URL for both;
     // the page adds ?action=prices or ?action=nextid.
-    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwil1TxfcSewyzXilqwWXoFWJN8RUv1OjE1qUFjrNQgXGnESGxGC2r-rL8gHlhep6OW/exec";
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzCWMR3u2dZb3WQ68mtIhdoroV6nnDStlqBZYPpHjsImam_SuCar9kvRdYzraB2RUlq/exec";
 
     // Telegram bot username (without @). Used only inside the WhatsApp
     // message text, so the member gets the bot link with an explanation.

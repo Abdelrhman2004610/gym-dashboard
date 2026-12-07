@@ -1,0 +1,315 @@
+{
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse check-in",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse check-in": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Members",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Members": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Memberships",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Memberships": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide check-in",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide check-in": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Append Attendance",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Append Attendance": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send a text message",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Gym - Check-in Attendance",
+  "nodes": [
+    {
+      "id": "gym-checkin-trigger",
+      "name": "Telegram Trigger",
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "eoEBX0hkA5ijfpkm",
+          "name": "prayer reminder"
+        }
+      }
+    },
+    {
+      "id": "gym-checkin-parse",
+      "name": "Parse check-in",
+      "parameters": {
+        "jsCode": "\nconst msg = ($input.first().json.message?.text || '').trim();\nconst m = msg.match(/G-\\d+/i);\nconst memberId = m ? m[0].toUpperCase() : '';\nreturn [{ json: { memberId, valid: !!memberId, message: memberId ? '' : 'ابعت رقم العضوية كده: check G-123456' } }];\n"
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-checkin-members",
+      "name": "Get Members",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Members",
+          "mode": "list",
+          "value": "Members"
+        }
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-checkin-memberships",
+      "name": "Get Memberships",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Memberships",
+          "mode": "list",
+          "value": "Memberships"
+        }
+      },
+      "position": [
+        672,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-checkin-decide",
+      "name": "Decide check-in",
+      "parameters": {
+        "jsCode": "\nfunction field(row, name) {\n  const k = Object.keys(row).find(x => x.toLowerCase() === name.toLowerCase());\n  return k ? row[k] : undefined;\n}\nfunction parseDate(v) {\n  if (!v) return null;\n  const m = String(v).trim().match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/);\n  if (!m) return null;\n  return $now.setZone('Africa/Cairo').set({ day: +m[1], month: +m[2], year: +m[3] }).startOf('day');\n}\nfunction fmt(d) { return d.toFormat('dd-MM-yyyy'); }\n\nconst parsed = $('Parse check-in').first().json;\nconst members = $('Get Members').all().map(i => i.json);\nconst memberships = $('Get Memberships').all().map(i => i.json);\nconst now = $now.setZone('Africa/Cairo');\nconst today = now.startOf('day');\nconst member = members.find(r => String(field(r, 'MemberID') || '').trim().toUpperCase() === parsed.memberId);\nif (!member) return [{ json: { allowed: false, memberId: parsed.memberId, name: '', message: '❌ رقم العضوية ' + parsed.memberId + ' مش موجود. اتأكد من الرقم أو سجل عضو جديد.' } }];\nconst ms = memberships.filter(r => String(field(r, 'MemberID') || '').trim().toUpperCase() === parsed.memberId);\nconst mem = ms[ms.length - 1];\nconst name = String(field(member, 'Name') || '');\nif (!mem) return [{ json: { allowed: false, memberId: parsed.memberId, name, message: '❌ ' + name + ' مالوش اشتراك مسجل.' } }];\nconst status = String(field(mem, 'Status') || field(member, 'Status') || '').toLowerCase();\nconst end = parseDate(field(mem, 'EndDate'));\nconst freezeEnd = parseDate(field(mem, 'FreezeEnd'));\nif (status === 'cancelled') return [{ json: { allowed: false, memberId: parsed.memberId, name, message: '❌ الاشتراك ملغي. كلم الإدارة للتجديد.' } }];\nif (freezeEnd && today <= freezeEnd) return [{ json: { allowed: false, memberId: parsed.memberId, name, message: '⏸️ ' + name + ' مجمد لحد ' + fmt(freezeEnd) + '. الدخول مرفوض.' } }];\nif (end && today > end) {\n  const overdue = Math.round(today.diff(end, 'days').days);\n  return [{ json: { allowed: false, memberId: parsed.memberId, name, message: '🔴 اشتراك ' + name + ' منتهي من ' + overdue + ' يوم (كان آخره ' + fmt(end) + '). لازم يجدد قبل الدخول.' } }];\n}\nconst daysLeft = end ? Math.round(end.diff(today, 'days').days) : 0;\nreturn [{ json: { allowed: true, memberId: parsed.memberId, name, plan: String(field(mem, 'Plan') || ''), daysLeft, date: now.toFormat('dd-MM-yyyy'), time: now.toFormat('HH:mm'), message: '✅ أهلا ' + name + ' \\n📦 الباقة: ' + String(field(mem, 'Plan') || '') + ' \\n📅 فاضل ' + daysLeft + ' يوم (لحد ' + fmt(end) + ') \\n🕐 دخول: ' + now.toFormat('HH:mm') } }];\n"
+      },
+      "position": [
+        896,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-checkin-attendance",
+      "name": "Append Attendance",
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "MemberID",
+              "id": "MemberID",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Date",
+              "id": "Date",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Time",
+              "id": "Time",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Method",
+              "id": "Method",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Result",
+              "id": "Result",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "MemberID": "={{ $('Decide check-in').first().json.memberId }}",
+            "Name": "={{ $('Decide check-in').first().json.name }}",
+            "Date": "={{ $('Decide check-in').first().json.date || $now.setZone('Africa/Cairo').toFormat('dd-MM-yyyy') }}",
+            "Time": "={{ $('Decide check-in').first().json.time || $now.setZone('Africa/Cairo').toFormat('HH:mm') }}",
+            "Method": "Telegram",
+            "Result": "={{ $('Decide check-in').first().json.allowed ? 'Allowed' : 'Denied' }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Attendance",
+          "mode": "list",
+          "value": "Attendance"
+        }
+      },
+      "position": [
+        1120,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-checkin-reply",
+      "name": "Send a text message",
+      "parameters": {
+        "additionalFields": {},
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('Decide check-in').first().json.message }}"
+      },
+      "position": [
+        1344,
+        0
+      ],
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "eoEBX0hkA5ijfpkm",
+          "name": "prayer reminder"
+        }
+      }
+    }
+  ],
+  "pinData": {}
+}

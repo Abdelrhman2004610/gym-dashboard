@@ -1,0 +1,120 @@
+{
+  "name": "Gym - Get Prices",
+  "nodes": [
+    {
+      "id": "gym-prices-hook",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "gym-prices",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "431f37d6-6be9-41ee-af23-ff7ce5d6982f"
+    },
+    {
+      "id": "gym-prices-read",
+      "name": "Get Prices",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "settings",
+          "mode": "list",
+          "value": "settings"
+        }
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-prices-build",
+      "name": "Build prices",
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(i => i.json);\nconst keyMap = { '1 month': 'monthly', '3 month': '3months', '6 month': '6months', '1 year': 'yearly' };\nconst prices = {};\nconst freeze = {};\nfor (const r of rows) {\n  const k = keyMap[String(r.plan || '').trim().toLowerCase()];\n  if (!k) continue;\n  prices[k] = Number(r.prices || 0);\n  freeze[k] = Number(r.freeze || 0);\n}\nreturn [{ json: { ok: true, prices, freeze } }];\n"
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-prices-respond",
+      "name": "Respond to Webhook",
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "position": [
+        672,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Prices",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Prices": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build prices",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build prices": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  }
+}

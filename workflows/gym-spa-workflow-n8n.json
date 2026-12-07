@@ -1,0 +1,422 @@
+{
+  "connections": {
+    "Calc spa": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "If valid",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find member": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Calc spa",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get all Members": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find member",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "If valid": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Update Member",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse spa": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get all Members",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Update Member": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse spa",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "id": "5199a3c8-ff14-40fd-ba17-026563010db0",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "c5e77849-e54c-4ab7-a2bd-83e32fce9d23",
+        "responseMode": "responseNode",
+        "webhookId": "c5e77849-e54c-4ab7-a2bd-83e32fce9d23"
+      },
+      "position": [
+        -528,
+        400
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "webhookId": "813e795a-67b1-4932-8ed0-ca083080ec36"
+    },
+    {
+      "id": "f54e3f70-b493-49f3-8e3b-9d602e67d088",
+      "name": "Parse spa",
+      "parameters": {
+        "jsCode": "const body0 = $input.first().json.body || $input.first().json;\nlet body = body0;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nconst memberId = String(body.memberId || body.id || '').trim();\nconst sessions = Number(body.sessions || body.days || 0);\nif (!memberId) return [{ json: { ok:false, message:'Missing memberId.' } }];\nif (!sessions || sessions < 1) return [{ json: { ok:false, message:'Enter how many spa sessions to use (1 or more).' } }];\nreturn [{ json: { ok:true, memberId, sessions } }];"
+      },
+      "position": [
+        -352,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      },
+      "id": "519c5a9a-3e20-4758-9d1d-8ec21692d296",
+      "name": "Get all Members",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Members",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        }
+      },
+      "position": [
+        -176,
+        400
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7
+    },
+    {
+      "id": "bf8f6608-4155-40c7-ae59-b2315f11289f",
+      "name": "Find member",
+      "parameters": {
+        "jsCode": "const memberId = $('Parse spa').first().json.memberId;\nconst rows = $input.all().map(i => i.json);\nconst r = rows.find(x => String(x.MemberID || '').trim() === memberId);\nif (!r) return [{ json: { ok:false, found:false, message:'Member not found.' } }];\nreturn [{ json: { ok:true, found:true, memberId: String(r.MemberID).trim(), name: String(r.Name || ''), plan: String(r.Plan || ''), status: String(r.Status || ''), startDate: String(r.StartDate || ''), endDate: String(r.EndDate || ''), spaUsedDays: Number(r.SpaUsedDays || 0), spaRemain: Number(r.SpaRemain || 0) } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "952387ee-4f4a-4458-bfa1-2f8a88fad909",
+      "name": "Calc spa",
+      "parameters": {
+        "jsCode": "const m = $input.first().json;\nconst sessions = $('Parse spa').first().json.sessions;\nif (!m.found) return [{ json: { ok:false, message:'Member not found.' } }];\nif (String(m.status || '').toLowerCase() !== 'active') return [{ json: { ok:false, message:'Only active memberships can use spa sessions.' } }];\nif (sessions > m.spaRemain) return [{ json: { ok:false, message:'Only ' + m.spaRemain + ' spa sessions left for this member.' } }];\nreturn [{ json: { ok:true, valid:true, memberId: m.memberId, name: m.name, sessions, spaUsedDays: m.spaUsedDays + sessions, spaRemain: m.spaRemain - sessions, message:'تم استخدام ' + sessions + ' جلسة spa للعضو ' + m.name + '، المتبقي ' + (m.spaRemain - sessions) + ' جلسة' } }];"
+      },
+      "position": [
+        176,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1866d266-a07d-455e-9064-f1e9fc799700",
+      "name": "If valid",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "gym-freeze-if-c",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        352,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4
+    },
+    {
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      },
+      "id": "9ea05ecb-a320-4ca0-b251-ce3d9ab9932d",
+      "name": "Update Member",
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "MemberID"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "MemberID",
+              "id": "MemberID",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Phone",
+              "id": "Phone",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Plan",
+              "id": "Plan",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Birthday",
+              "id": "Birthday",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "StartDate",
+              "id": "StartDate",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "EndDate",
+              "id": "EndDate",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Status",
+              "id": "Status",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "TelegramChatId",
+              "id": "TelegramChatId",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "FreezeUsedDays",
+              "id": "FreezeUsedDays",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "FreezeRemain",
+              "id": "FreezeRemain",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "FreezeEnd",
+              "id": "FreezeEnd",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "SpaUsedDays",
+              "id": "SpaUsedDays",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "SpaRemain",
+              "id": "SpaRemain",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "MemberID": "={{ $('Calc spa').item.json.memberId }}",
+            "SpaUsedDays": "={{ $('Calc spa').item.json.spaUsedDays }}",
+            "SpaRemain": "={{ $('Calc spa').item.json.spaRemain }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "Gym System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Members",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        }
+      },
+      "position": [
+        528,
+        240
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7
+    },
+    {
+      "id": "0b86dafa-8831-4e58-945f-1056b1764797",
+      "name": "Respond to Webhook",
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Calc spa').first().json) }}"
+      },
+      "position": [
+        704,
+        400
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4
+    }
+  ],
+  "pinData": {}
+}

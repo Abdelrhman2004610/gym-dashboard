@@ -1,0 +1,278 @@
+{
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Switch phone or id",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Switch phone or id": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Members",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Get Members",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error no id or phone",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Members": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Memberships",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Memberships": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Error no id or phone": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "c667b61715c008781e872b7701e19c899e96955df5df517260f37665690d8203",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Gym - Web Check",
+  "nodes": [
+    {
+      "id": "gym-webcheck-hook",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "gym-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-phone",
+                    "leftValue": "={{ $json.query.phone }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "name": "filter.operator.string.exists"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "phone"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-id",
+                    "leftValue": "={{ $json.query.id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "name": "filter.operator.string.exists"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "id"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": true
+        }
+      },
+      "id": "gym-check-switch",
+      "name": "Switch phone or id",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "id": "gym-webcheck-members",
+      "name": "Get Members",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Members",
+          "mode": "list",
+          "value": "Members"
+        }
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, found: false, message: 'Please send a 4-digit MemberID like 4651 or a phone number like 01112222222' } }];"
+      },
+      "id": "gym-check-no-input",
+      "name": "Error no id or phone",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        240
+      ]
+    },
+    {
+      "id": "gym-webcheck-memberships",
+      "name": "Get Memberships",
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultUrl": "",
+          "mode": "url",
+          "value": "15z6xu9pu81lMXIn2T0Ny4NxLxKXNU7InN3jIfHG1hKY"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Memberships",
+          "mode": "list",
+          "value": "Memberships"
+        }
+      },
+      "position": [
+        672,
+        0
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FBK3rQkQ2b1vQZA7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "gym-webcheck-decide",
+      "name": "Decide status",
+      "parameters": {
+        "jsCode": "function field(row, name) { const k = Object.keys(row).find(x => x.toLowerCase() === name.toLowerCase()); return k ? row[k] : undefined; }\nfunction parseDate(v) { if (!v) return null; const m = String(v).trim().match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/); if (!m) return null; return $now.setZone('Africa/Cairo').set({ day:+m[1], month:+m[2], year:+m[3] }).startOf('day'); }\n// The Switch already routed by which query param was sent \u2014 read it from the Webhook.\nconst q = $('Webhook').first().json.query || {};\nconst phone = String(q.phone || '').replace(/\\D/g, '');\nconst idRaw = String(q.id || q.memberId || '').trim().toUpperCase();\nconst byPhone = !!q.phone;\nconst m = idRaw.match(/^(?:G-)?(\\d{4})$/);\nconst memberIdQ = m ? m[1] : idRaw;\nconst members = $('Get Members').all().map(i=>i.json);\nconst memberships = $('Get Memberships').all().map(i=>i.json);\nconst today = $now.setZone('Africa/Cairo').startOf('day');\nif (!byPhone && !m) return [{ json: { ok:false, found:false, message:'Please send a 4-digit MemberID like 4651 or a phone number like 01112222222' } }];\nconst norm = function (p) { return String(p || '').replace(/\\D/g, '').replace(/^0+/, ''); };\nconst searched = byPhone ? phone : memberIdQ;\nconst member = members.find(r => {\n  if (byPhone) { const ph = norm(field(r,'Phone')); return ph !== '' && ph === norm(phone); }\n  return String(field(r,'MemberID')||'').trim().toUpperCase() === memberIdQ;\n});\nif (!member) return [{ json: { ok:true, found:false, memberId: byPhone ? '' : memberIdQ, phone: byPhone ? phone : '', message:'Member ' + searched + ' not found. Please check the ID or phone number, or register a new member.' } }];\nconst memberId = String(field(member,'MemberID')||'').trim().toUpperCase();\nconst name = String(field(member,'Name')||'');\nconst ms = memberships.filter(r => String(field(r,'MemberID')||'').trim().toUpperCase() === memberId);\nconst mem = ms[ms.length-1];\nif (!mem) return [{ json: { ok:true, found:true, memberId, name, message:'Hi ' + name + ', you have no membership recorded.' } }];\nconst end = parseDate(field(mem,'EndDate'));\nconst status = String(field(mem,'Status')||'').toLowerCase();\nconst freezeEnd = parseDate(field(mem,'FreezeEnd'));\nif (freezeEnd && today <= freezeEnd) return [{ json: { ok:true, found:true, memberId, name, plan:String(field(mem,'Plan')||''), status:'Frozen', endDate:String(field(mem,'EndDate')||''), daysLeft:0, message:'Hi ' + name + ', your membership is frozen until ' + freezeEnd.toFormat('dd-MM-yyyy') + '.' } }];\nif (end && today > end) { const o=Math.round(today.diff(end,'days').days); return [{ json: { ok:true, found:true, memberId, name, plan:String(field(mem,'Plan')||''), status:'Expired', endDate:String(field(mem,'EndDate')||''), daysLeft:-o, message:'Hi ' + name + ', your membership expired on ' + end.toFormat('dd-MM-yyyy') + ' (' + o + ' days ago). Please renew.' } }]; }\nconst daysLeft = end ? Math.round(end.diff(today,'days').days) : 0;\nreturn [{ json: { ok:true, found:true, memberId, name, plan:String(field(mem,'Plan')||''), status:'Active', endDate:String(field(mem,'EndDate')||''), daysLeft, message:'Hi ' + name + ', you are OK. Your ' + String(field(mem,'Plan')||'') + ' membership is active, ' + daysLeft + ' days left, until ' + String(field(mem,'EndDate')||'') + '.' } }];"
+      },
+      "position": [
+        896,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "gym-webcheck-respond",
+      "name": "Respond to Webhook",
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "position": [
+        1120,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4
+    }
+  ],
+  "pinData": {}
+}
