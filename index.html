@@ -4,151 +4,796 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gym Dashboard</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAANaElEQVR4nN1ba2wc13X+zrl3ZnZ2l2+JpN6iLMeGLCew9UjsOKX9J2lRtz/akoFfdRWkDtIALVCgcOE/FIsCTWG0RZEEbePWqO04MEgXDhK0jhPDsqrEsC2pTWrJgGVbMW29KYrULvc1M/ee/phZakkuKVIcK5I/YEQBO3PnnjPn8Z1z7yUsFQIaerVf7b17vyGCNP40MvW5zhBayoWIljzeCpAVLV0bIypgw8VBGjWNvw1Jv96L+XNcCEua8IgMqMYXPTe+c5clugOW7oJgvRXZKgYQWtp4K4ZAlAasxRkAJyDyuuPzAT45/fPB7W8HDXO2wOKKWHTCIqC9AA0T7NCRbe5NvfkHCfRVIrnDyypYK7CRIAwEdLk3pQiK5wblELRDYEUwoSAM7DsgeU5C/qf7e984CwBDAh4m2MXGaoqhIfDwcPzg98/svk+59Jh2abuJBNWSFUAMgPibC3HKMi4JBIhABIBAwK6v2PUZQcWctSLfLv6H/duvfe1wONeC54wxHyJDTDRs//HY7tbuTvyd56uvBjWLWtkYIhDRr0fgy0JgBWKVZp1rV6gUzc8rU8Ger2z9xbsLKWGeAkTARLDPjt3awVn/x36L2l2YCCMAfM0KPgciEIiYbKvWYWgvVEr2N7+y8dDBfdKv76H9UeO9swQaahCefP8lN6t2FyaikIj09SI8ABCBiEmXi1FEoM5sjl968v2du+6h/dGIDKhZ99b/IwIChuiZMy/4ijP7/LzaVZwMI2bSV1+E9GBFjJdRCpDJqGT6H9x4+K26iwMNFjCKASYathJ538q1q13TU1F4vQsPAEykahVjlMMd5PGz/zp+Z8so3qb4gycKqAeIZ0/sHmjp0nuKE1FIBOfXO/X0wEyqXIiiXLu+1QnCvxmkUTOKAQaSNDZkwZ3vbnU68u1veRm1tVYxcj35/BIhxLCsIKYm2x9af+gdkSHmfa/062GC7ci2359r0zdWy8Z+AoUHADKRIJNVGkSPAcDeV19lGhkZUMAoap/f/XomxzsqpcgSkbrcaNcjRCBKEYRQETJbH+o+fJoHB0dN7e4dn3EydHulZPBJFR6I06Mx1uRaVVZCHgCSICgh3+VlmRN6u2yIRVwXLOuKn0uI7NUEiRUw4wsAoAGAmO4SK8ASq8O58HIMXkbUkERgsYA1AmsExgBiBSBa1ljLB3FQtbAWux7/xadz+l8O7XAgsslEV66A9w6XUCsbENOSviYxwJrgZhjZVoVcm0KuVcHJKJhIUCtbWCNg9fFU1yYCmNG5qsdfrYNebs1CbggDAUDLeqMIoF3CC/9wGkcOFOHnGbJg4dkAApgJyiG4HiHbptC1zsWmW7LYdmcLbrg9i2xeo1IwAC13Vpd5NYFMJOJkqMXW7M06Y5UImyvyQrECN6Ow6ZYsjh2cRiavYc1SNABAYgUGVUG1FOLcWIAj/13ET54cx8ZtGXxxTzd23duOoGxhbbpKqL+fhGwq3tbT58UCWYkDW5MLMudCLBSp2Ir8PCPfoeH6hLGjFfzzn32A7w2dAHESEz6mQLkirk9EsJGgd7MHJ8OwduFZJjFm9vNMUJogSVaoS5nJMkCEnz45DiLggaH1qEwbcOpmMKccXjYIiCJB5zoHuTYFG0lTUyUGcu169tWmwQooTUWIQkEj97RJWm3rdvDK987j8I+nkG1Riyr4SrFCCwBsKGjt0ujodVC8YKAczDJxYwDfZ/zpd/vQ3u0gCmIliQDliwbHDk7jxSfOoXA+gpOhS0FUAIhAacLLT53Hp+9uBfO1ZgEAjBVkcgqrN3owoQU1mIAIoBRQKhhUihZtq2NLybVrtHRq9G7x8KU/7sY3vtOHbJuCCWdbkLWA5zM+OFrG2NEK3AwnrpIeVh4EBWBFWNPnzRCcRhATwqrFqfeqgABRKDCRIArjbvLk6QBbd+Tw+d/rRK1sYy4x5/mgbDF2pALtEpq+ZAVIpeEhAvRuyYA1QZpMUAQ4c7waR/05eZ11rKAbd+SgXYYs4OenjleXxjGWiRUrgIhgQovVGz1kck2IUOLHZ47XEFQtRDArmFkTKyiT4wVzPRFQnTbxcymHgZVbAMXUsqPXQWuXxsSpEI5Ll/h+soAxfiKAMYKWDg1jLgVCIsDNMH65r4AotHB9DZnDy0SAli4dU+OUE0EKFhDn+Fy7QtdaF+fGAjjepYmKAEoTihMRDr04hc417qVMAKBSNDhyoIiD/zmJTE7BNgqffG1ShG13tsCa5ml2JUgnBliB4yn09Hk4+rMiiAjS8KmI4qrv3x/7aN4XtFYAATL5OW2IZK3twukA99zfhe2/0YpqaX6QXClS6/oSAb1bvEV91MvOTzoEAhIFzUKSXb782Drc+yc9qJU/hgiINNIgABDBGkHv5gycRSJ5s5pARJreLxbQLlApGHx4tAI/zzNxI02kooB6HFi13kWuTcGYhas3E0nTC4i/eP05YqBWErz4xDl887538fzjp6F0vBKcphJScQEiwISC1lUa7T0Opt+pQKkmuiUg26bnKUesoFK0mC5E8LIM7caUmBho6dSwVvCjb5/BxMkAe765MdVAmFoMsCYOZKs3uBg7WgExzUpnhJgFPvzX63HDbTlUS3am9WUiwcWJCMfemMa+75/H1NkQrs8zLTMQ0Nbt4LUXLqBrrYM/eHQtygWTSm2QWvdNEsLTuyXT1KdJEYKqRWEimlUT5No12lY72HxLFr/zjR78xTNb0bslg7DaUCFKrKSWTo2Xnz6Pdw+V4pSZQlxMt/0ocSZYiLCIBU4eq87z/ygUBBWLqXMRevo8DP7l2phSy+yxiQlBxWL/cxMgBpa4DWhRpKYAIoKJBN2bXHhZbpLW4ibn2V/VYEIBM82qDYjjzlD5osENt+Ww/mYfQXU28REr8HzGsTenMXUmhHJ4xQExPQug2Mc7el20dF6iu3WIANohjH9UQ7lowAoLWonnM7o3enF53ODndVpdmIhwbqw2i3JfKVK0gDhg5ds1utY682p7QTz5i+MRps6GUJpgk8Zo42WMgFX8F9S8jRbWLMZPBGC9cmKQagywRuBmGN2bvUSA2RpQKub+EycDeFkGq7hOUJqgdbzjq6PHwan3anj/f0pw/eZ9RhGgWkqHGaa+AYIYWLMl07xqI4IxgrG3K7jps3mUpqKZxQ+RuOT94EgF//XdsyhNGTheExNP9OrnOZXKMF0FJG7Q0+dBe/MpsTVx++zlp8ZxYGRitnACBFWL0lQE7XJz4REXT5mcwrobM4jmtOCuBKkqoJ4JVm1wkW1hBJXYnxsFIQKiQBBUonmMjpiQbdPx+kIT4XUSAG//Yhs2bMsiqFisdCdDqjGgTonbVzlo73Zijr9Am1w7NOP/9Ys4thIRzCyJESc1AgOF8zFPGHh0bcwyU3MBSa/PYg3gt8SU+OSxKpgZdonDU/KPSJwOjRGYMCZKjkfY+VttGHh0LbrWeal8fQGJdtkQCDqtCktEoB3C6o1ezNcVzSdFi4AobpQ6HsUpdZ2Lzbdm8Zl7WvGpXXlYI6kITwwoC0f7VpVrbE5qhzpsWDe+KwczoVq26P9yF27+bD7J1UudVTwxx+V4rbBTI9+u4WUZJpSZ1Ldiv1egKJSK1epDAoBnTu3+Ua6V752+GJlUtsgkjK0eyZcTqGdIkRWYCLBRvKOEiFYseDK+OB5RWLNngoL7qSQL2IOk1G8jrZ5rQovDmr0Ce2o4dJAEwnQ3Soh1XKWiQN766ObXSvEWGZIDJhRauXFdQrz0fXXOTywTEq8w4bVhgmURUGsv3qhM2+Nuhgnycay/XDsgIlUuGiMszwMAv4p+9bt0uCzA016WSbDw6YrrHSJi/LyiKJADf7jm0JGRkQHFd2O/EQEpMd8pXYwuOA6zpMgLri3EQZmZ/goAMABwfLpqgB9Yd/i8ifD32TbNIle2X/BahrVi8u1alYvmpw+ueXOfCHiQRk0S9EatyBD7U6XHCxPhG7lWra395ChBRKzjMdXKZtJ1nK/Hh8GGACS1QP2M3eD2twMO5f4wsJOer5S1139AFAshJvF85lrJPHJfz2vvj2KAh+cemCAatiJD/MCmQ8crZfslQCY9X/H1bAkiYknB+jmlpifNI3+0+fDz+/b168bDU/MSdf3wxJMf7tyVzfFLyuGOciG67o7OWCvGcVl5Wcb0pHnk4Q0Hn2h2aKopU6nf+NSvdt6WaeV/83LqtuKFCNaKYSLG1TohunyIiFgIKNehOajYC1FVvv7Q+oMjzYQHFugH1E9XPdx36H+L53R/pWS+pV0O8h1akQKJSJRkCptmKb1sSLy2KiJGRCIA5LdolckrDiv2xeCi3PHQ+oMjIzKgmgkPXP7oLFNy7PTp0zu3Oy7/uVgM+HmVt1YQVmcWN66+EgRgDVKK4GQY2iGUC8YS4RVYPH5fz5s/Aeafe56Ly5qyCGgUA1wfZOT859ZFML8vFl+AYAcsupRLrVdbBcyEoGprgEwS0f8ph3+mmH4w2Pn6W/V5703OPS82zpJ9eUjAt2CAGrX5w5M7soHvrg6tuSmMSMjIVYkNAiN+TlGlYk+ZanhiT98vp2Z+m/PBLof/B3aE303vYrJoAAAAAElFTkSuQmCC">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/dark.css" />
   <style>
-    :root {
-      --bg: #f2f4f0;
-      --surface: #ffffff;
-      --ink: #14181d;
-      --muted: #5d6670;
-      --line: #dde1d8;
-      --accent: #3f7a12;
-      --accent-soft: #e9f4da;
-      --dark: #14181d;
-      --danger: #b3261e;
-      --danger-soft: #fdecea;
-      --ok: #2e7d32;
-      --ok-soft: #e6f3e6;
-      --warn: #8a6100;
-      --warn-soft: #fdf3d7;
-      --radius: 16px;
-      --shadow: 0 8px 28px rgba(20, 24, 29, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-    header { background: var(--dark); color: #fff; }
-    .header-inner { max-width: 760px; margin: 0 auto; padding: 22px 16px; display: flex; align-items: center; gap: 14px; }
-    .logo { width: 48px; height: 48px; border-radius: 14px; background: #bef264; color: #1a2005; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; flex: 0 0 auto; }
-    header h1 { font-size: 24px; margin: 0; line-height: 1.2; }
-    header p { margin: 2px 0 0; color: #b9c0b8; font-size: 14px; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-    .tabs { display: flex; gap: 6px; background: #e3e6df; border-radius: 12px; padding: 6px; margin-bottom: 20px; }
-    .tab { flex: 1; padding: 12px; font: inherit; font-weight: 800; font-size: 16px; background: transparent; color: var(--muted); border: 0; border-radius: 9px; cursor: pointer; }
-    .tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(20, 24, 29, 0.12); }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
-    .card h2 { margin: 0 0 4px; font-size: 22px; }
-    .card .sub { color: var(--muted); margin: 0 0 20px; }
-    label { display: block; font-weight: 700; margin: 16px 0 6px; font-size: 15px; }
-    label .req { color: var(--danger); }
-    input, select { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
-    input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 600px) { .plans { grid-template-columns: repeat(2, 1fr); } }
-    .plan { display: block; cursor: pointer; }
-    .plan input { position: absolute; opacity: 0; }
-    .plan span { display: block; text-align: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 6px; font-weight: 800; background: #f8f9f5; transition: border-color .12s, background .12s; }
-    .plan small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; }
-    .plan input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); }
-    .preview { margin-top: 16px; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; font-weight: 700; display: none; }
-    .preview.show { display: block; }
-    .btn { font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 13px 26px; cursor: pointer; background: var(--accent); color: #fff; margin-top: 22px; width: 100%; font-size: 17px; }
-    .btn:hover { filter: brightness(1.07); }
-    .btn:disabled { opacity: .55; cursor: wait; }
-    .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
-    .msg { margin-top: 16px; border-radius: 12px; padding: 14px 16px; font-weight: 700; display: none; }
-    .msg.show { display: block; }
-    .msg.error { background: var(--danger-soft); color: var(--danger); }
-    .success { text-align: center; padding: 8px 0 4px; }
-    .success .check { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); font-size: 34px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-    .success h3 { margin: 0 0 4px; font-size: 22px; }
-    .success p { color: var(--muted); margin: 0 0 14px; }
-    .member-id { font-size: 40px; font-weight: 800; letter-spacing: 2px; margin: 10px 0; direction: ltr; }
-    .details { background: #f8f9f5; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; text-align: left; margin-top: 16px; }
-    .details div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-    .details div:last-child { border-bottom: 0; }
-    .details span { color: var(--muted); }
-    .details b { text-align: right; }
-    .check-row { display: flex; gap: 10px; }
-    .check-row input { flex: 1; font-size: 20px; font-weight: 700; text-align: center; letter-spacing: 1px; }
-    .check-row .btn { margin-top: 0; width: auto; }
-    .result { margin-top: 20px; border-radius: var(--radius); padding: 24px; text-align: center; display: none; }
-    .result.show { display: block; }
-    .result.ok { background: var(--ok-soft); }
-    .result.expired { background: var(--danger-soft); }
-    .result.frozen { background: var(--warn-soft); }
-    .result.notfound { background: #eceee7; }
-    .badge { display: inline-block; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 5px 14px; margin-bottom: 10px; background: #fff; }
-    .result.ok .badge { color: var(--ok); }
-    .result.expired .badge { color: var(--danger); }
-    .result.frozen .badge { color: var(--warn); }
-    .result.notfound .badge { color: var(--muted); }
-    .result h3 { margin: 0 0 4px; font-size: 26px; }
-    .result p { margin: 4px 0; }
-    .result .det { color: var(--muted); }
-    .result .det b { color: var(--ink); }
-    footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 14px; }
+/* ============================================================
+   BIG BODA GYM — DARK UI (2026-12-05)
+   Reference: the dark dashboard mockup (near-black + neon lime).
+   Single clean stylesheet. Presentation only:
+   - The script block is untouched (verified byte-identical).
+   - All element ids, classes, data-tab attributes, webhook URLs
+     and form fields are exactly as before.
+   - Prices still load live from the Google Sheet via Apps Script;
+     no price is hardcoded anywhere in this file.
+   - QR is removed by decision: .qr-wrap is hidden here even
+     though the old JS still unhides it (see note below).
+   - No fake stats, charts or sessions: the reference mockup shows
+     made-up numbers (1,248 members, 425 check-ins...). There is no
+     data source for them, so they are deliberately NOT included.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #0b0e0c;
+  --surface: #141915;
+  --surface-2: #1a211b;
+  --ink: #f2f5f0;
+  --muted: #9aa79d;
+  --line: #263026;
+  --line-strong: #33402f;
+  --accent: #a3e635;
+  --accent-dark: #84cc16;
+  --accent-ink: #16210a;
+  --accent-soft: rgba(163, 230, 53, 0.12);
+  --ring: rgba(163, 230, 53, 0.28);
+  --danger: #ff6b5e;
+  --danger-soft: rgba(255, 107, 94, 0.12);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+html { min-height: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; max-width: 100%; }
+button { -webkit-tap-highlight-color: transparent; }
+img { max-width: 100%; }
+
+/* ---------- App shell: dark sidebar ---------- */
+.app, .main, .wrap, .panel, .card { min-width: 0; }
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 264px;
+  background: #0d100d;
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px; }
+.logo {
+  width: 46px; height: 46px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; font-style: italic;
+  flex: 0 0 auto;
+  box-shadow: 0 4px 16px rgba(163, 230, 53, 0.35);
+}
+.brand-text strong {
+  display: block;
+  font-size: 19px; line-height: 1.15;
+  font-weight: 900; font-style: italic; letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.brand-text strong em { font-style: italic; color: var(--accent); }
+.brand-text span {
+  display: block;
+  font-size: 11px; letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+.tabs {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 6px 12px; margin: 0;
+  flex: 1; overflow-y: auto;
+}
+.tab {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 15px; font-weight: 600;
+  background: transparent;
+  color: #aab8ac;
+  border: 0; border-radius: 10px;
+  cursor: pointer; text-align: left;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+.tab svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.tab:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.tab.active { background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+
+/* Motivational poster at the bottom of the sidebar (reference mockup). */
+.side-poster {
+  margin: 10px 14px 12px;
+  padding: 18px 16px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(135deg, transparent 55%, rgba(163, 230, 53, 0.22) 55.5%, rgba(163, 230, 53, 0.22) 62%, transparent 62.5%),
+    linear-gradient(180deg, #181f19, #10150f);
+  font-size: 21px; font-weight: 900; font-style: italic;
+  line-height: 1.12; letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.side-poster em { font-style: italic; color: var(--accent); }
+.side-poster small {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px; font-weight: 600; font-style: normal;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.main { margin-left: 264px; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Hero strip above the content (reference banner, CSS-only, no photo). */
+.hero {
+  width: calc(100% - 80px);
+  max-width: 1000px;
+  margin: 12px auto 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: 14px 24px 12px;
+  background:
+    linear-gradient(115deg, transparent 58%, rgba(163, 230, 53, 0.16) 58.5%, rgba(163, 230, 53, 0.16) 66%, transparent 66.5%),
+    linear-gradient(115deg, transparent 70%, rgba(163, 230, 53, 0.08) 70.5%, rgba(163, 230, 53, 0.08) 76%, transparent 76.5%),
+    linear-gradient(180deg, #1a211b, #12170f);
+  box-shadow: var(--shadow-sm);
+}
+.hero strong {
+  display: block;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 900; font-style: italic;
+  letter-spacing: -0.015em; line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+}
+.hero strong em { font-style: italic; color: var(--accent); }
+.hero span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.wrap { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 12px 40px 20px; }
+.panel { display: none; }
+.panel.active { display: block; animation: panelIn .22s ease both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.card h2 { margin: 0 0 4px; font-size: 25px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 750; color: #fff; }
+.card .sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; line-height: 1.6; }
+
+/* ---------- Forms ---------- */
+label:not(.plan) { display: block; font-weight: 700; margin: 12px 0 6px; font-size: 13px; color: #c3cec4; }
+label .req { color: var(--danger); }
+
+input, select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input:hover, select:hover { border-color: #4a5a48; background: #1e2820; }
+input:focus, select:focus { outline: none; border-color: var(--accent); background: #1e2820; box-shadow: 0 0 0 4px var(--ring); }
+input::placeholder { color: #6f7f71; }
+input:disabled, select:disabled { background: #161c17; color: #6f7f71; cursor: not-allowed; }
+
+/* Dropdowns: custom chevron, same height and feel as the text inputs. */
+select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 46px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239aa79d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 18px;
+}
+select option { padding: 10px; color: var(--ink); background: var(--surface-2); }
+
+/* Dates: dark native picker, calendar icon on a soft green chip. */
+input[type="date"] { cursor: pointer; min-width: 0; color-scheme: dark; font-variant-numeric: tabular-nums; }
+input[type="date"]::-webkit-datetime-edit { padding: 0 2px; }
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer; opacity: .85;
+  width: 22px; height: 22px;
+  padding: 3px; margin-left: 8px; border-radius: 7px;
+  background-color: var(--accent-soft);
+}
+input[type="date"]:hover::-webkit-calendar-picker-indicator,
+input[type="date"]:focus::-webkit-calendar-picker-indicator { opacity: 1; }
+
+/* Number fields: hide the little spinner arrows for a cleaner look. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.row > div { min-width: 0; }
+
+/* ---------- Plan selector cards ---------- */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 2px; }
+.plan { display: block; cursor: pointer; margin: 0; min-width: 0; }
+.plan input { position: absolute; opacity: 0; }
+.plan span {
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative;
+  min-height: 66px;
+  text-align: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 10px 8px;
+  font-weight: 800; font-size: 15px;
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.plan span:hover { border-color: var(--accent); transform: translateY(-1px); }
+.plan small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 2px; }
+.plan input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.plan input:checked + span::after {
+  content: "✓";
+  position: absolute; top: -9px; right: -7px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 13px; line-height: 22px; text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.plan input:focus-visible + span { outline: none; box-shadow: 0 0 0 4px var(--ring); }
+
+/* ---------- Preview / messages ---------- */
+.preview {
+  margin-top: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(163, 230, 53, 0.35);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  font-weight: 700; font-size: 15px;
+  color: #d9f99d;
+  display: none;
+}
+.preview.show { display: block; }
+.preview.refused { background: var(--danger-soft); border-color: rgba(255, 107, 94, 0.4); border-left-color: var(--danger); color: #ffb4ab; }
+
+.msg {
+  margin-top: 16px;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-weight: 700; font-size: 15px;
+  display: none;
+  border: 1px solid transparent;
+  border-left: 4px solid transparent;
+}
+.msg.show { display: block; }
+.msg.error { background: var(--danger-soft); color: #ffb4ab; border-color: rgba(255, 107, 94, 0.35); border-left-color: var(--danger); }
+.msg.ok { background: var(--ok-soft); color: #86efac; border-color: rgba(74, 222, 128, 0.3); border-left-color: var(--ok); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-weight: 800;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 26px;
+  height: 48px;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+  margin-top: 16px;
+  width: 100%;
+  font-size: 16px;
+  box-shadow: 0 6px 18px rgba(163, 230, 53, 0.25);
+  transition: background .15s ease, transform .12s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn:hover { background: #b8f34d; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(163, 230, 53, 0.32); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .5; cursor: wait; transform: none; }
+.btn:focus-visible, .tab:focus-visible { outline: 3px solid rgba(163, 230, 53, 0.45); outline-offset: 2px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line-strong); box-shadow: none; }
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.05); border-color: #4a5a48; }
+.connect-row { display: grid; gap: 10px; margin-top: 16px; }
+.btn.wa { background: #25d366; color: #062b12; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(37, 211, 102, 0.3); }
+.btn.wa:hover { background: #3ddc78; }
+
+/* ---------- Lookup rows (Check / Find) ---------- */
+.check-row { display: flex; gap: 12px; }
+.check-row input { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; }
+.check-row .btn { margin-top: 0; width: auto; min-width: 120px; flex: 0 0 auto; }
+
+/* ---------- Results ---------- */
+.result {
+  margin-top: 20px;
+  border-radius: 18px;
+  padding: 28px 24px;
+  text-align: center;
+  display: none;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.result.show { display: block; }
+.result.ok { background: var(--ok-soft); }
+.result.expired { background: var(--danger-soft); }
+.result.frozen { background: var(--warn-soft); }
+.result.notfound { background: #171d18; }
+.result.inactive { background: var(--danger-soft); }
+.badge {
+  display: inline-block;
+  font-weight: 800; font-size: 13px; letter-spacing: .02em;
+  border-radius: 999px;
+  padding: 7px 16px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.result.ok .badge { color: var(--ok); }
+.result.expired .badge { color: var(--danger); }
+.result.frozen .badge { color: var(--warn); }
+.result.notfound .badge { color: var(--muted); }
+.result.inactive .badge { color: var(--danger); }
+.result h3 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; color: #fff; }
+.result p { margin: 4px 0; }
+.result .det { color: var(--muted); }
+.result .det b { color: var(--ink); }
+
+/* ---------- Success screen ---------- */
+.success { text-align: center; padding: 8px 0 4px; }
+.success .check {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: var(--ok-soft); color: var(--ok);
+  font-size: 34px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+}
+.success h3 { margin: 0 0 4px; font-size: 22px; color: #fff; }
+.success p { color: var(--muted); margin: 0 0 14px; }
+.member-id {
+  font-size: 40px; font-weight: 800;
+  letter-spacing: .06em;
+  margin: 10px 0;
+  direction: ltr;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.details {
+  background: #171d18;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 18px;
+  text-align: left;
+  margin-top: 16px;
+}
+.details div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.details div:last-child { border-bottom: 0; }
+.details span { color: var(--muted); font-size: 14px; }
+.details b { text-align: right; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+
+/* ---------- QR: removed by decision (2026-11-29) ----------
+   The old JS still sets qrWrap visible on the success screen, so the
+   QR is hidden here at the presentation layer instead of touching JS. */
+.qr-wrap { display: none !important; }
+
+/* ---------- Loading overlay ---------- */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.overlay.show { display: flex; }
+.loading-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px 40px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.spinner {
+  width: 44px; height: 44px;
+  margin: 0 auto 14px;
+  border: 5px solid var(--line-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-box p { margin: 0; font-weight: 800; font-size: 16px; color: var(--ink); }
+
+/* ---------- flatpickr: styled date picker (dark, lime accent) ---------- */
+.flatpickr-calendar {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  font-family: inherit;
+}
+.flatpickr-calendar.arrowTop:before { border-bottom-color: var(--line-strong); }
+.flatpickr-calendar.arrowTop:after { border-bottom-color: var(--surface); }
+.flatpickr-months .flatpickr-month { background: transparent; color: var(--ink); fill: var(--ink); }
+.flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month { color: var(--ink); fill: var(--ink); }
+.flatpickr-months .flatpickr-prev-month:hover svg, .flatpickr-months .flatpickr-next-month:hover svg { fill: var(--accent); }
+.flatpickr-current-month .flatpickr-monthDropdown-months { background: var(--surface); color: var(--ink); }
+.flatpickr-current-month input.cur-year { color: var(--ink); }
+.flatpickr-current-month .flatpickr-monthDropdown-months option { background: var(--surface-2); }
+.flatpickr-weekdays { background: transparent; }
+span.flatpickr-weekday { color: var(--muted); background: transparent; }
+.flatpickr-day { color: var(--ink); border: 1px solid transparent; }
+.flatpickr-day:hover, .flatpickr-day:focus { background: rgba(163, 230, 53, 0.16); border-color: transparent; }
+.flatpickr-day.today { border-color: var(--accent); }
+.flatpickr-day.today:hover { background: rgba(163, 230, 53, 0.2); }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange,
+.flatpickr-day.selected:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay { color: #5f6f63; }
+.flatpickr-day.disabled, .flatpickr-day.disabled:hover { color: #4a5a48; }
+.flatpickr-day.inRange { background: rgba(163, 230, 53, 0.12); border-color: transparent; box-shadow: none; }
+.numInputWrapper span.arrowUp:after { border-bottom-color: var(--muted); }
+.numInputWrapper span.arrowDown:after { border-top-color: var(--muted); }
+
+/* Month picker inside the calendar: a styled dropdown like the Lead source
+   one (the native month select cannot be styled). The year stays flatpickr's
+   own typeable input, as before. */
+.flatpickr-calendar .flatpickr-current-month span.cur-month { display: none; }
+.fp-month-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.fp-month-btn:hover { background: rgba(163, 230, 53, 0.12); }
+.fp-month-btn .fp-chev { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.fp-month-panel {
+  position: absolute;
+  top: 46px; left: 8px; right: 8px;
+  z-index: 10;
+  background: #171d18;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.fp-month-panel button {
+  appearance: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px; font-weight: 700;
+  font-family: inherit;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.fp-month-panel button:hover { border-color: var(--accent); color: var(--accent); }
+.fp-month-panel button.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Year picker inside the calendar: a styled grid like the month one.
+   (The native year input is hidden by JS, not CSS, only once this button
+   exists -- so the year can never vanish if the script fails.) */
+.fp-year-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  margin-right: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.fp-year-btn:hover { background: rgba(163, 230, 53, 0.16); }
+.fp-year-btn .fp-chev { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.fp-year-panel {
+  position: absolute;
+  top: 46px; left: 8px; right: 8px;
+  z-index: 10;
+  background: #171d18;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  padding: 10px;
+}
+.fp-year-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fp-year-head span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.fp-year-head button {
+  appearance: none; background: transparent; border: 1px solid var(--line-strong);
+  border-radius: 8px; color: var(--ink); width: 28px; height: 28px;
+  font-size: 16px; line-height: 1; cursor: pointer;
+}
+.fp-year-head button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.fp-year-head button:disabled { opacity: .35; cursor: default; }
+.fp-year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fp-year-grid button {
+  appearance: none; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 8px; color: var(--ink); font-size: 14px; font-weight: 700;
+  font-family: inherit; padding: 8px 0; cursor: pointer;
+}
+.fp-year-grid button:hover { border-color: var(--accent); color: var(--accent); }
+.fp-year-grid button.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Custom dropdowns (replace native <select> popups) ---------- */
+.dd { position: relative; }
+.dd-native {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
+  opacity: 0; pointer-events: none;
+}
+.dd-btn {
+  width: 100%; height: 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px;
+  font-size: 16px; font-family: inherit; text-align: left;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.dd-btn:hover { border-color: #4a5a48; background: #1e2820; }
+.dd-btn:focus-visible, .dd.open .dd-btn { outline: none; border-color: var(--accent); background: #1e2820; box-shadow: 0 0 0 4px var(--ring); }
+.dd-btn.dd-placeholder { color: var(--muted); }
+.dd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn .dd-chev { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .15s ease; }
+.dd.open .dd-btn .dd-chev { transform: rotate(180deg); color: var(--accent); }
+/* Flipped upward: the panel sits above the button, so the chevron points down. */
+.dd.up .dd-panel { top: auto; bottom: calc(100% + 6px); }
+.dd.up.open .dd-btn .dd-chev { transform: none; }
+.dd-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  z-index: 40;
+  background: #171d18;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  padding: 6px;
+  max-height: 260px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: #3a4a3c transparent;
+}
+.dd-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  cursor: pointer;
+}
+.dd-opt:hover, .dd-opt.hi { color: var(--accent); }
+.dd-opt.sel { color: var(--accent); }
+.dd-opt.sel::after { content: "✓"; color: var(--accent); font-weight: 800; }
+
+/* ---------- Responsive: sidebar becomes a top bar ---------- */
+@media (max-width: 900px) {
+  .app { flex-direction: column; }
+  .sidebar { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .main { margin-left: 0; }
+  .brand { padding: 16px 16px 10px; }
+  .tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 12px 14px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; }
+  .side-poster { display: none; }
+  .hero { width: calc(100% - 40px); margin: 12px auto 0; padding: 14px 18px 12px; }
+  .wrap { padding: 12px 20px 28px; }
+  .card { padding: 20px; }
+  .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plans .plan:last-child { grid-column: span 2; }
+  .plan span { min-height: 64px; }
+  .card { padding: 18px 16px; border-radius: 16px; }
+  .card h2 { font-size: 22px; }
+  .card .sub { font-size: 14px; margin-bottom: 14px; }
+  .wrap { padding: 10px 12px 24px; }
+  .hero { width: calc(100% - 24px); margin: 10px auto 0; padding: 12px 16px 10px; }
+  .hero span { letter-spacing: 0.18em; font-size: 11px; }
+  .check-row { flex-direction: column; }
+  .check-row .btn { width: 100%; min-width: 0; }
+  .details div { align-items: flex-start; }
+  .details b { max-width: 60%; }
+  .member-id { font-size: 34px; }
+  .result { padding: 24px 18px; }
+  .result h3 { font-size: 23px; }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 480px) {
+  .brand { padding: 14px 14px 8px; }
+  .logo { width: 40px; height: 40px; font-size: 22px; }
+  .brand-text strong { font-size: 17px; }
+  .tab { font-size: 14px; padding: 10px 12px; }
+  .hero { padding: 10px 14px 9px; }
+  .hero strong { font-size: 24px; }
+  .wrap { padding: 8px 10px 20px; }
+  .card { padding: 16px 14px; }
+  .card h2 { font-size: 20px; }
+  .plans { gap: 8px; }
+  .plan span { min-height: 60px; font-size: 14px; }
+  input, select, .dd-btn, .btn { height: 46px; }
+  .btn { font-size: 15px; }
+}
+
+/* ---------- Short screens: scale the design to fit, keep it identical ----------
+   Instead of compacting the layout (smaller hero, hidden subtitle), the whole
+   Register design is scaled down proportionally on short screens, so it looks
+   exactly like the full-size version, just smaller: same hero, same fields,
+   same spacing, nothing hidden or resized on its own. A laptop screen is
+   shorter than it looks (tabs + address bar + taskbar eat ~100px), so a 768px
+   laptop leaves ~650px of page for a ~766px form (~822px once a plan is
+   picked and the expiry preview shows). `zoom` scales the content and its
+   layout together, so the page fits without scrolling. Only the hero and the
+   content card scale; the fixed sidebar stays full-size. The zoom is kept as
+   large as possible for each screen height (three steps), so the view never
+   looks smaller than it has to. */
+@media (max-height: 830px) {
+  .hero, .wrap { zoom: 0.86; }
+}
+@media (max-height: 720px) {
+  .hero, .wrap { zoom: 0.78; }
+}
+@media (max-height: 650px) {
+  .hero, .wrap { zoom: 0.71; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="logo">G</div>
-      <div>
-        <h1>Gym Dashboard</h1>
-        <p>Register a new member, or check a membership.</p>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div class="brand-text">
+          <strong>Big Boda <em>Gym</em></strong>
+          <span>Fitness &nbsp;•&nbsp; Health &nbsp;•&nbsp; Strength</span>
+        </div>
       </div>
-    </div>
-  </header>
+      <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-tab="register" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Register Member</span></button>
+      <button class="tab" data-tab="check" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Check Membership</span></button>
+      <button class="tab" data-tab="details" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Member Details</span></button>
+      <button class="tab" data-tab="freeze" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg><span>Freeze Membership</span></button>
+      <button class="tab" data-tab="spa" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>Spa Sessions</span></button>
+      <button class="tab" data-tab="invitation" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Invitations</span></button>
+      <button class="tab" data-tab="renew" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>Renew Membership</span></button>
+      </nav>
+      <div class="side-poster">Stronger<br>than<br><em>Yesterday</em><small>Big Boda Gym</small></div>
+    </aside>
 
-  <main class="wrap">
-    <nav class="tabs">
-      <button class="tab active" data-tab="register" type="button">Register Member</button>
-      <button class="tab" data-tab="check" type="button">Check Membership</button>
-    </nav>
-
+    <div class="main">
+    <header class="hero">
+      <strong>Big Boda <em>Gym</em></strong>
+      <span>Fitness &nbsp;•&nbsp; Health &nbsp;•&nbsp; Strength</span>
+    </header>
+      <main class="wrap">
     <!-- Register -->
     <section class="panel active" id="panel-register">
       <div class="card" id="registerCard">
         <h2>Register a new member</h2>
         <p class="sub">Fill in the details. The member gets an ID and an end date automatically.</p>
         <form id="regForm" novalidate>
-          <label for="fName">Full name <span class="req">*</span></label>
-          <input id="fName" type="text" placeholder="e.g. Ahmed Mohamed Ali" autocomplete="name" required />
-
-          <label for="fPhone">Phone number <span class="req">*</span></label>
-          <input id="fPhone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel" required />
-
           <div class="row">
             <div>
-              <label for="fBirth">Date of birth</label>
-              <input id="fBirth" type="date" />
+              <label for="fName">Full name <span class="req">*</span></label>
+              <input id="fName" type="text" placeholder="e.g. Ahmed Mohamed Ali" autocomplete="name" required />
             </div>
             <div>
-              <label for="fGoal">Goal</label>
-              <select id="fGoal">
-                <option value="">— Select —</option>
-                <option>Lose weight</option>
-                <option>Build muscle</option>
-                <option>General fitness</option>
-                <option>Strength</option>
-              </select>
+              <label for="fPhone">Phone number <span class="req">*</span></label>
+              <input id="fPhone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel" required />
             </div>
           </div>
 
-          <label for="fPhoto">Photo link (Google Drive, optional)</label>
-          <input id="fPhoto" type="url" placeholder="Paste the Drive link here" />
+          <div class="row" id="dobRow">
+            <div>
+              <label for="fBirth">Date of birth <span class="req">*</span></label>
+              <input id="fBirth" type="date" required />
+            </div>
+            <div>
+              <label for="fStart">Start date</label>
+              <input id="fStart" type="date" />
+            </div>
+          </div>
 
-          <label>Plan <span class="req">*</span></label>
-          <div class="plans">
+          <label id="planLabel">Plan <span class="req">*</span></label>
+          <div class="plans" id="plansRow">
             <label class="plan"><input type="radio" name="plan" value="monthly" data-days="30" /><span>Monthly<small>30 days</small></span></label>
             <label class="plan"><input type="radio" name="plan" value="3months" data-days="90" /><span>3 Months<small>90 days</small></span></label>
             <label class="plan"><input type="radio" name="plan" value="6months" data-days="180" /><span>6 Months<small>180 days</small></span></label>
             <label class="plan"><input type="radio" name="plan" value="yearly" data-days="365" /><span>Yearly<small>365 days</small></span></label>
-            <label class="plan"><input type="radio" name="plan" value="student" data-days="30" /><span>Student<small>30 days</small></span></label>
-            <label class="plan"><input type="radio" name="plan" value="pt" data-days="30" /><span>Personal Training<small>30 days + coach</small></span></label>
+            <label class="plan"><input type="radio" name="plan" value="dayuse" data-days="1" /><span>Day Use<small>1 day</small></span></label>
+          </div>
+
+          <div id="leadSourceField">
+            <label for="fSource">Lead source</label>
+            <select id="fSource">
+              <option value="">— How did they find us? —</option>
+              <option value="walkin">Walk in</option>
+              <option value="social">Social media</option>
+              <option value="salescall">Sales call</option>
+            </select>
+          </div>
+
+          <div id="socialField" style="display:none">
+            <label for="fSocial">Social media</label>
+            <select id="fSocial">
+              <option value="">— Select —</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+            </select>
           </div>
 
           <div id="coachField" style="display:none">
@@ -162,7 +807,7 @@
             </select>
           </div>
 
-          <div class="row">
+          <div class="row" id="payRow">
             <div>
               <label for="fPayMethod">Payment method</label>
               <select id="fPayMethod">
@@ -173,8 +818,8 @@
               </select>
             </div>
             <div>
-              <label for="fPaid">Amount paid (EGP)</label>
-              <input id="fPaid" type="number" min="0" placeholder="0" />
+              <label for="fPaid">Amount paid (EGP) <span class="req">*</span></label>
+              <input id="fPaid" type="number" min="0" placeholder="0" required />
             </div>
           </div>
 
@@ -190,7 +835,13 @@
           <h3>Member registered</h3>
           <p>Give this ID to the member.</p>
           <div class="member-id" id="successId"></div>
+          <div class="qr-wrap" id="qrWrap" style="display:none">
+            <img id="qrImg" alt="Member QR code" />
+            <p>Scan this QR at the gym entrance.</p>
+            <a id="qrDownload" href="#" target="_blank" rel="noopener">Download QR code</a>
+          </div>
           <div class="details" id="successDetails"></div>
+          <div class="connect-row" id="connectBtns"></div>
           <button class="btn ghost" id="againBtn" type="button">Register another member</button>
         </div>
       </div>
@@ -200,10 +851,10 @@
     <section class="panel" id="panel-check">
       <div class="card">
         <h2>Check membership</h2>
-        <p class="sub">Enter the member ID to see the member's name and membership status.</p>
+        <p class="sub">Enter the member ID or phone number to see the member's name and membership status.</p>
         <form id="checkForm" novalidate>
           <div class="check-row">
-            <input id="checkId" type="text" placeholder="G-123456" autocomplete="off" aria-label="Member ID" />
+            <input id="checkId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
             <button class="btn" id="checkSubmit" type="submit">Check</button>
           </div>
         </form>
@@ -211,23 +862,221 @@
       </div>
     </section>
 
-    <footer>Gym Dashboard</footer>
-  </main>
+    <!-- Member Details -->
+    <section class="panel" id="panel-details">
+      <div class="card">
+        <h2>Member details</h2>
+        <p class="sub">Enter the member ID or phone number to see all of the member's data. Looking up a member here does not count as a check-in, so no attendance is recorded.</p>
+        <form id="detailsFindForm" novalidate>
+          <div class="check-row">
+            <input id="dtId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
+            <button class="btn" id="dtFindBtn" type="submit">Find</button>
+          </div>
+        </form>
+        <div class="msg" id="detailsMsg"></div>
+        <div id="detailsResult" style="display:none">
+          <h3 id="detailsHead" style="margin:20px 0 4px;font-size:22px"></h3>
+          <div class="details" id="detailsList"></div>
+        </div>
+      </div>
+    </section>
 
-  <script>
+    <!-- Freeze -->
+    <section class="panel" id="panel-freeze">
+      <div class="card">
+        <h2>Freeze membership</h2>
+        <p class="sub">Find the member, then freeze the membership for a few days. Freezing here does not count as a check-in, so no attendance is recorded.</p>
+        <form id="freezeFindForm" novalidate>
+          <div class="check-row">
+            <input id="fzId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
+            <button class="btn" id="fzFindBtn" type="submit">Find</button>
+          </div>
+        </form>
+        <div class="preview" id="freezeInfo"></div>
+        <form id="freezeForm" novalidate style="display:none">
+          <label for="fzDays">How many days to freeze?</label>
+          <div class="check-row">
+            <input id="fzDays" type="number" min="1" placeholder="e.g. 5" autocomplete="off" aria-label="Freeze days" />
+            <button class="btn" id="fzFreezeBtn" type="submit">Freeze</button>
+          </div>
+          <p class="sub" id="fzHint" style="margin:8px 0 0"></p>
+          <div class="msg" id="freezeMsg"></div>
+        </form>
+        <button class="btn ghost" id="fzCancelBtn" type="button" style="display:none; border-color: var(--danger); color: var(--danger);">Cancel freeze</button>
+      </div>
+    </section>
+
+    <!-- Spa -->
+    <section class="panel" id="panel-spa">
+      <div class="card">
+        <h2>Use spa sessions</h2>
+        <p class="sub">Find the member, then use one or more of their spa sessions. Using spa here does not count as a check-in, so no attendance is recorded.</p>
+        <form id="spaFindForm" novalidate>
+          <div class="check-row">
+            <input id="spId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
+            <button class="btn" id="spFindBtn" type="submit">Find</button>
+          </div>
+        </form>
+        <div class="preview" id="spaInfo"></div>
+        <form id="spaForm" novalidate style="display:none">
+          <label for="spSessions">How many spa sessions to use?</label>
+          <div class="check-row">
+            <input id="spSessions" type="number" min="1" placeholder="e.g. 1" autocomplete="off" aria-label="Spa sessions" />
+            <button class="btn" id="spUseBtn" type="submit">Use spa</button>
+          </div>
+          <p class="sub" id="spaHint" style="margin:8px 0 0"></p>
+          <div class="msg" id="spaMsg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Invitation -->
+    <section class="panel" id="panel-invitation">
+      <div class="card">
+        <h2>Use invitations</h2>
+        <p class="sub">Find the member, choose how many invitations to use, then enter each guest's name and phone. Using invitations here does not count as a check-in, so no attendance is recorded.</p>
+        <form id="invFindForm" novalidate>
+          <div class="check-row">
+            <input id="ivId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
+            <button class="btn" id="ivFindBtn" type="submit">Find</button>
+          </div>
+        </form>
+        <div class="preview" id="invInfo"></div>
+        <form id="invCountForm" novalidate style="display:none">
+          <label for="ivCount">How many invitations to use?</label>
+          <div class="check-row">
+            <input id="ivCount" type="number" min="1" placeholder="e.g. 2" autocomplete="off" aria-label="Invitations" />
+            <button class="btn" id="ivCountBtn" type="submit">Next</button>
+          </div>
+          <p class="sub" id="ivHint" style="margin:8px 0 0"></p>
+          <div class="msg" id="invCountMsg"></div>
+        </form>
+        <form id="invGuestsForm" novalidate style="display:none">
+          <div id="invGuests"></div>
+          <button class="btn" id="ivSubmitBtn" type="submit">Use invitations</button>
+        </form>
+        <div class="msg" id="invMsg"></div>
+      </div>
+    </section>
+
+    <!-- Renew -->
+    <section class="panel" id="panel-renew">
+      <div class="card">
+        <h2>Renew membership</h2>
+        <p class="sub">Find the member, choose the new plan, and renew. If the current membership is still active, the new period starts from its end date.</p>
+        <form id="renewFindForm" novalidate>
+          <div class="check-row">
+            <input id="rId" type="text" placeholder="46512 or 01xxxxxxxxx" autocomplete="off" aria-label="Member ID or phone number" />
+            <button class="btn" id="rFindBtn" type="submit">Find</button>
+          </div>
+        </form>
+        <div class="preview" id="renewInfo"></div>
+        <form id="renewForm" novalidate style="display:none">
+          <label>New plan <span class="req">*</span></label>
+          <div class="plans">
+            <label class="plan"><input type="radio" name="renewPlan" value="monthly" data-days="30" /><span>Monthly<small>30 days</small></span></label>
+            <label class="plan"><input type="radio" name="renewPlan" value="3months" data-days="90" /><span>3 Months<small>90 days</small></span></label>
+            <label class="plan"><input type="radio" name="renewPlan" value="6months" data-days="180" /><span>6 Months<small>180 days</small></span></label>
+            <label class="plan"><input type="radio" name="renewPlan" value="yearly" data-days="365" /><span>Yearly<small>365 days</small></span></label>
+          </div>
+          <div class="row">
+            <div>
+              <label for="rStart">Start date</label>
+              <input id="rStart" type="date" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="rPayMethod">Payment method</label>
+              <select id="rPayMethod">
+                <option>Cash</option>
+                <option>InstaPay</option>
+                <option>Vodafone Cash</option>
+                <option>Card</option>
+              </select>
+            </div>
+            <div>
+              <label for="rPaid">Amount paid (EGP) <span class="req">*</span></label>
+              <input id="rPaid" type="number" min="0" placeholder="0" required />
+            </div>
+          </div>
+          <div class="preview" id="renewPreview"></div>
+          <button class="btn" id="renewSubmit" type="submit">Renew Membership</button>
+          <div class="msg" id="renewMsg"></div>
+        </form>
+        <div class="result ok" id="renewSuccess" style="display:none"></div>
+      </div>
+    </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="overlay" id="loadingOverlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p id="loadingText">Please wait…</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script>
     // n8n Production Webhook URLs — fill these in with your own URLs.
     // NOTE: this is the test URL Abdelrhman gave on 2026-11-25. It only
     // works while the workflow is listening in the n8n editor. Replace it
     // with the Production URL (…/webhook/gym-register) after activating
-    // the workflow, and do the same for the check URL below.
+    // the workflow.
     var WEBHOOK_REGISTER_URL = "https://n8n-abdelrhman.me/webhook-test/0fbc5e92-9b3a-4341-a3c4-21a38b922a80";
-    var WEBHOOK_CHECK_URL = "";
+    // n8n Web Check webhook (GET ?id=46512 or ?phone=01112222222). Test
+    // URL — only works while the workflow is listening in the editor;
+    // switch to the Production URL (…/webhook/gym-check) after activating
+    // it. Both ID and phone lookups go to this webhook.
+    var WEBHOOK_CHECK_URL = "https://n8n-abdelrhman.me/webhook-test/bdff866e-2697-494b-a0a1-6b9fec67a01c";
+    // n8n Renew webhook — fill this in when the renew workflow exists.
+    // It must update the member's EndDate/Plan/Status in the sheet and
+    // append the Memberships + Payments rows. Until then renewing shows
+    // "Renew is not connected yet" instead of failing silently.
+    var WEBHOOK_RENEW_URL = "https://n8n-abdelrhman.me/webhook-test/9ec8f00e-b8aa-4da8-a2c7-974335383c1f";
+    // n8n Freeze webhook — freezes a member from the dashboard Check tab.
+    // Test URL — only works while the workflow is listening in the editor;
+    // switch to the Production URL (…/webhook/gym-freeze) after activating it.
+    var WEBHOOK_FREEZE_URL = "https://n8n-abdelrhman.me/webhook-test/813e795a-67b1-4932-8ed0-ca083080ec36";
+    // n8n Spa webhook — uses spa sessions for a member from the dashboard Spa tab.
+    // Test URL — only works while the workflow is listening in the editor;
+    // switch to the Production URL after activating it.
+    var WEBHOOK_SPA_URL = "https://n8n-abdelrhman.me/webhook-test/c5e77849-e54c-4ab7-a2bd-83e32fce9d23";
+    // n8n Invitation webhook — uses invitations for a member from the
+    // dashboard Invitations tab. Test URL — only works while the workflow
+    // is listening in the editor; switch to the Production URL after activating it.
+    var WEBHOOK_INVITATION_URL = "https://n8n-abdelrhman.me/webhook-test/cdf117c1-3a51-4401-be2b-d24c4a20959c";
+    // n8n Day Use webhook — a one-day visit (name + phone + payment).
+    // Test URL — only works while the workflow is listening in the editor;
+    // switch to the Production URL after activating it.
+    var WEBHOOK_DAYUSE_URL = "https://n8n-abdelrhman.me/webhook-test/5fab0683-62b6-4153-8ddf-3d2e6a08dc34";
+    // n8n Lead webhook — saves a lead (name + phone + source) from the
+    // Register page when a source is chosen. Fill in your lead webhook URL
+    // here; until then saving a lead shows "Lead is not connected yet".
+    var WEBHOOK_LEAD_URL = "https://n8n-abdelrhman.me/webhook-test/ed051815-9b6a-4ed9-91ee-36989c676643";
+    // Google Apps Script Web App URL — one script serves the prices
+    // and the next sequential MemberID. Same /exec URL for both;
+    // the page adds ?action=prices or ?action=nextid.
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwil1TxfcSewyzXilqwWXoFWJN8RUv1OjE1qUFjrNQgXGnESGxGC2r-rL8gHlhep6OW/exec";
+
+    // Telegram bot username (without @). Used only inside the WhatsApp
+    // message text, so the member gets the bot link with an explanation.
+    var BOT_USERNAME = "big_boda_gym_bot";
 
     function $(id) { return document.getElementById(id); }
     function fmtDate(d) { return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); }
     function addDays(date, days) { var d = new Date(date); d.setDate(d.getDate() + days); return d; }
     function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
     function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+    function dateToISO(d) { var y = d.getFullYear(); var m = String(d.getMonth() + 1).padStart(2, '0'); var dd = String(d.getDate()).padStart(2, '0'); return y + '-' + m + '-' + dd; }
+    // Start date from the form (defaults to today when empty).
+    function getStartDate() { var v = $('fStart').value; if (!v) return today(); var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function setDefaultStart() { if (!$('fStart').value) $('fStart').value = dateToISO(today()); if (window.__fp && window.__fp.start) window.__fp.start.setDate($('fStart').value, false); }
 
     // Tabs
     document.querySelectorAll('.tab').forEach(function (tab) {
@@ -245,38 +1094,136 @@
       for (var i = 0; i < planRadios.length; i++) if (planRadios[i].checked) return planRadios[i];
       return null;
     }
+    // Lead mode: when a source is chosen, the form becomes a lead form —
+    // only name + phone (+ source, + social platform when social media)
+    // stay visible. Everything else hides.
+    function isLeadMode() { return !!$('fSource').value; }
     function onPlanChange() {
+      var lead = isLeadMode();
+      var src = $('fSource').value;
+      // In lead mode only name + phone (+ source, + social platform) stay.
+      $('dobRow').style.display = lead ? 'none' : '';
+      $('planLabel').style.display = lead ? 'none' : '';
+      $('plansRow').style.display = lead ? 'none' : '';
+      $('payRow').style.display = lead ? 'none' : '';
+      // Social platform only shows for the social media source.
+      $('socialField').style.display = (lead && src === 'social') ? '' : 'none';
+      if (src !== 'social') { $('fSocial').value = ''; $('fSocial').dispatchEvent(new Event('change', { bubbles: true })); }
+      $('regSubmit').textContent = lead ? 'Save Lead' : 'Register Member';
+      if (lead) {
+        $('coachField').style.display = 'none';
+        $('expiryPreview').classList.remove('show');
+        return;
+      }
       var p = selectedPlan();
-      $('coachField').style.display = (p && p.value === 'pt') ? '' : 'none';
+      var isDayUse = !!(p && p.value === 'dayuse');
+      // Day Use: name + phone + payment only — hide DOB, Start date, coach
+      // and the expiry preview. Payment method + Amount paid stay visible.
+      $('dobRow').style.display = isDayUse ? 'none' : '';
+      $('coachField').style.display = (!isDayUse && p && p.value === 'pt') ? '' : 'none';
       var prev = $('expiryPreview');
+      if (isDayUse) {
+        prev.classList.remove('show');
+        // Auto-fill Amount paid with the dayuse price from the sheet.
+        if (prices['dayuse']) $('fPaid').value = prices['dayuse'];
+        return;
+      }
       if (p) {
         var days = parseInt(p.getAttribute('data-days'), 10);
-        prev.textContent = 'Starts today, ' + fmtDate(today()) + ', and ends ' + fmtDate(addDays(today(), days)) + ' (' + days + ' days).';
+        var start = getStartDate();
+        prev.textContent = 'Starts ' + fmtDate(start) + ', and ends ' + fmtDate(addDays(start, days)) + ' (' + days + ' days).';
         prev.classList.add('show');
+        // Auto-fill Amount paid with the price from the sheet for this plan.
+        if (prices[p.value]) $('fPaid').value = prices[p.value];
       } else { prev.classList.remove('show'); }
     }
+    // Source change re-runs the form visibility (lead mode on/off).
+    function onSourceChange() { onPlanChange(); }
     planRadios.forEach(function (r) { r.addEventListener('change', onPlanChange); });
+    $('fSource').addEventListener('change', onSourceChange);
+    setDefaultStart();
+    $('fStart').addEventListener('change', onPlanChange);
+
+    // Prices from the sheet (tab "settings") via Apps Script. Loaded once
+    // when the page opens; choosing a plan fills Amount paid from them.
+    // No prices are stored in this page — they always come from the sheet.
+    var prices = {};
+    function loadPrices() {
+      if (!APPS_SCRIPT_URL) return;
+      fetch(APPS_SCRIPT_URL).then(function (res) { if (!res.ok) throw new Error('bad'); return res.json(); }).then(function (data) {
+        if (data && data.prices) { prices = data.prices; onPlanChange(); }
+        else if (data && data.message) { showMsg('regMsg', 'Prices could not be loaded: ' + data.message, 'error'); }
+      }).catch(function () { showMsg('regMsg', 'Prices could not be loaded. Check the Apps Script link.', 'error'); });
+    }
+    loadPrices();
 
     function showMsg(id, text, kind) {
       var el = $(id);
       el.textContent = text;
       el.className = 'msg' + (text ? ' show ' + kind : '');
     }
-    function genId() { return 'G-' + Math.floor(100000 + Math.random() * 900000); }
+    // Loading overlay: show it the moment a button is pressed, hide it
+    // when the answer comes back (success or error).
+    function showLoading(text) {
+      $('loadingText').textContent = text || 'Please wait…';
+      $('loadingOverlay').classList.add('show');
+    }
+    function hideLoading() { $('loadingOverlay').classList.remove('show'); }
+    // Member ID: sequential 5 digits, e.g. 46512 — next ID = highest
+    // existing MemberID + 1, from the Apps Script (action=nextid).
+    // No check needed: max + 1 can never be taken. Random IDs are
+    // kept only as a fallback if that call fails.
+    function genId() { return String(Math.floor(10000 + Math.random() * 90000)); }
 
-    function showSuccess(id, name, plan, end, coach) {
+    // Ask the Apps Script for the next sequential ID (max MemberID + 1).
+    function getNextId() {
+      if (!APPS_SCRIPT_URL) return Promise.resolve(null);
+      var url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.indexOf('?') === -1 ? '?' : '&') + 'action=nextid';
+      return fetch(url).then(function (res) {
+        if (!res.ok) return null;
+        return res.json().then(function (data) { return (data && data.nextId) ? String(data.nextId) : null; }).catch(function () { return null; });
+      }).catch(function () { return null; });
+    }
+    // Sequential ID straight from the Apps Script; if that call fails,
+    // fall back to a random 5-digit ID.
+    function genFreeId() {
+      return getNextId().then(function (nextId) {
+        return nextId || genId();
+      });
+    }
+
+    // QR code for a member ID — the QR value is just the ID itself.
+    function qrUrl(id) { return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(id); }
+
+    function showSuccess(id, name, plan, end, coach, phone, whatsapp, invoiceNo) {
       $('successId').textContent = id;
+      // Show the member's QR code on the success screen.
+      $('qrImg').src = qrUrl(id);
+      $('qrDownload').href = qrUrl(id);
+      $('qrWrap').style.display = '';
       var rows = [
         ['Name', name],
         ['Plan', plan],
         ['Ends', fmtDate(end)]
       ];
+      if (invoiceNo) rows.push(['Invoice No', invoiceNo]);
       if (coach) rows.push(['Coach', coach]);
       $('successDetails').innerHTML = rows.map(function (r) {
         return '<div><span>' + r[0] + '</span><b></b></div>';
       }).join('');
       var bs = $('successDetails').querySelectorAll('b');
       rows.forEach(function (r, i) { bs[i].textContent = r[1]; });
+      // WhatsApp button only — from the link the workflow sent back,
+      // or built from the member's phone when the workflow did not send one.
+      var cb = $('connectBtns');
+      var tgLink = BOT_USERNAME ? ('https://t.me/' + BOT_USERNAME + '?start=' + encodeURIComponent(id)) : '';
+      var waHref = whatsapp || '';
+      if (!waHref && phone) {
+        var waNum = '20' + phone.replace(/^0/, '');
+        var waText = encodeURIComponent('أهلاً ' + name + '!\nرقم عضويتك في الجيم: ' + id + '.' + (invoiceNo ? '\nرقم الفاتورة: ' + invoiceNo + '.' : '') + '\nده الـ QR بتاعك، احتفظ بيه وامسحه على الباب لما تيجي الجيم: ' + qrUrl(id) + (tgLink ? '\nده لينك بوت الجيم على تيليجرام: ' + tgLink + '\nدوس عليه ودوس Start، هيوصلك تذكير قبل ما اشتراكك يخلص، وتقدر تسأله عن أي حاجة في أي وقت: الأسعار، المواعيد، فاضل كام يوم في اشتراكك، وهيرد عليك على طول.' : ''));
+        waHref = 'https://wa.me/' + waNum + '?text=' + waText;
+      }
+      cb.innerHTML = waHref ? '<a class="btn wa" href="' + waHref + '" target="_blank" rel="noopener">Send link on WhatsApp</a>' : '';
       $('registerCard').style.display = 'none';
       $('successCard').style.display = '';
     }
@@ -284,8 +1231,35 @@
       $('successCard').style.display = 'none';
       $('registerCard').style.display = '';
       $('regForm').reset();
+      setDefaultStart();
       onPlanChange();
     });
+
+    // Jump to the Renew tab with a member already loaded (no Find needed).
+    // Called when Register finds the phone already belongs to a member.
+    // The plan (and payment method) they chose in Register carry over,
+    // so they only pick the new plan and renew.
+    function jumpToRenew(data, plan) {
+      var end = parseSheetDate(data.endDate);
+      var start = parseSheetDate(data.startDate);
+      var daysLeft = Math.max(0, (data.daysLeft != null ? Number(data.daysLeft) : daysBetween((start > today() ? start : today()), end)));
+      renewMember = { id: data.memberId || '', name: data.name, phone: data.phone || '', plan: data.plan || '—', status: data.status || 'Active', start: start, end: end, daysLeft: daysLeft };
+      // Pre-select the plan they already chose in Register.
+      var rs = document.querySelectorAll('input[name="renewPlan"]');
+      for (var i = 0; i < rs.length; i++) rs[i].checked = (rs[i].value === plan.value);
+      // Carry over the payment method they already chose.
+      $('rPayMethod').value = $('fPayMethod').value;
+      // Switch to the Renew tab.
+      document.querySelector('.tab[data-tab="renew"]').click();
+      // Fill the member info bar and show the renew form (as if Find was pressed).
+      var info = $('renewInfo');
+      info.textContent = data.name + ' — ' + renewMember.plan + ' — ' + renewMember.status + ' — ends ' + fmtDate(end) + ' (' + daysLeft + ' days left)';
+      info.classList.add('show');
+      $('renewSuccess').classList.remove('show');
+      $('renewForm').style.display = '';
+      try { setDefaultRenewStart(); onRenewPlanChange(); } catch (e) { /* preview failed, form is still shown */ }
+      showMsg('renewMsg', data.name + ' is already a member — renewing instead of registering again.', 'ok');
+    }
 
     // Register
     $('regForm').addEventListener('submit', function (ev) {
@@ -295,47 +1269,150 @@
       var plan = selectedPlan();
       if (!name) { showMsg('regMsg', 'Please enter the member name.', 'error'); $('fName').focus(); return; }
       if (!/^01[0-9]{9}$/.test(phone)) { showMsg('regMsg', 'Phone number must be 11 digits and start with 01.', 'error'); $('fPhone').focus(); return; }
+      // Lead mode: a source is chosen — save a lead (name + phone only),
+      // not a member. Goes to the lead webhook, not the register webhook.
+      var source = $('fSource').value;
+      if (source) {
+        var platform = '';
+        if (source === 'social') {
+          platform = $('fSocial').value;
+          if (!platform) { showMsg('regMsg', 'Please choose Facebook or Instagram.', 'error'); $('fSocial').focus(); return; }
+        }
+        if (!WEBHOOK_LEAD_URL) { showMsg('regMsg', 'Lead is not connected yet. Add the n8n lead webhook URL (WEBHOOK_LEAD_URL) first.', 'error'); return; }
+        var lbtn = $('regSubmit');
+        lbtn.disabled = true; lbtn.textContent = 'Saving…';
+        showLoading('Saving lead…');
+        fetch(WEBHOOK_LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ name: name, phone: phone, source: source, platform: platform, date: dateToISO(today()) }) })
+          .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            lbtn.disabled = false;
+            hideLoading();
+            if (!data || data.ok !== true) { showMsg('regMsg', (data && data.message) || 'Lead was not confirmed. It may not have been saved - please check the Leads sheet before trying again.', 'error'); onPlanChange(); return; }
+            showMsg('regMsg', 'Lead saved for ' + name + '.', 'ok');
+            $('regForm').reset();
+            setDefaultStart();
+            onPlanChange();
+          })
+          .catch(function () {
+            lbtn.disabled = false;
+            hideLoading();
+            showMsg('regMsg', 'Something went wrong. Please try again.', 'error');
+            onPlanChange();
+          });
+        return;
+      }
       if (!plan) { showMsg('regMsg', 'Please choose a plan.', 'error'); return; }
+      // Day Use: name + phone + payment — no DOB, no member ID.
+      // It goes to the dayuse webhook, not the register webhook.
+      if (plan.value === 'dayuse') {
+        if (!WEBHOOK_DAYUSE_URL) { showMsg('regMsg', 'Day use is not connected yet. Add the n8n dayuse webhook URL (WEBHOOK_DAYUSE_URL) first.', 'error'); return; }
+        var dpaidVal = $('fPaid').value.trim();
+        if (!dpaidVal || Number(dpaidVal) <= 0) { showMsg('regMsg', 'Please enter the amount paid.', 'error'); $('fPaid').focus(); return; }
+        var dbtn = $('regSubmit');
+        dbtn.disabled = true; dbtn.textContent = 'Registering…';
+        showLoading('Registering day use…');
+        var dayusePayload = { name: name, phone: phone, plan: 'dayuse', payMethod: $('fPayMethod').value, paid: dpaidVal, date: dateToISO(today()) };
+        fetch(WEBHOOK_DAYUSE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(dayusePayload) })
+          .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            dbtn.disabled = false; dbtn.textContent = 'Register Member';
+            hideLoading();
+            if (!data || data.ok !== true) {
+              showMsg('regMsg', (data && data.message) || 'Day use was not confirmed. It may not have been recorded - please check the sheet before trying again.', 'error');
+              return;
+            }
+            showMsg('regMsg', 'Day use registered for ' + name + ' — ' + dpaidVal + ' EGP.', 'ok');
+            $('regForm').reset();
+            setDefaultStart();
+            onPlanChange();
+          })
+          .catch(function () {
+            dbtn.disabled = false; dbtn.textContent = 'Register Member';
+            hideLoading();
+            showMsg('regMsg', 'Something went wrong. Please try again.', 'error');
+          });
+        return;
+      }
+      // Membership: check first if this phone already belongs to a member.
+      // If found, jump to Renew with the member already loaded — no Find
+      // needed, just pick the new plan and renew. for=renew tells the
+      // check workflow this is a lookup, NOT a check-in (no Attendance row).
+      // If the check itself fails, do not block the registration.
+      if (WEBHOOK_CHECK_URL) {
+        showLoading('Checking if this member already exists…');
+        var checkUrl = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + 'phone=' + encodeURIComponent(phone) + '&for=renew';
+        fetch(checkUrl)
+          .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json(); })
+          .then(function (data) {
+            hideLoading();
+            if (data && data.found && data.name) { jumpToRenew(data, plan); return; }
+            continueRegister();
+          })
+          .catch(function () { hideLoading(); continueRegister(); });
+        return;
+      }
+      continueRegister();
+
+      function continueRegister() {
+      var birth = $('fBirth').value;
+      if (!birth) { showMsg('regMsg', 'Please enter the date of birth.', 'error'); $('fBirth').focus(); return; }
+      var paidVal = $('fPaid').value.trim();
+      if (!paidVal || Number(paidVal) <= 0) { showMsg('regMsg', 'Please enter the amount paid.', 'error'); $('fPaid').focus(); return; }
       var isPT = plan.value === 'pt';
       var coach = $('fCoach').value;
       if (isPT && !coach) { showMsg('regMsg', 'Personal Training needs a coach.', 'error'); $('fCoach').focus(); return; }
       if (!WEBHOOK_REGISTER_URL) { showMsg('regMsg', 'Registration is not available right now. Please try again later.', 'error'); return; }
 
-      var days = parseInt(plan.getAttribute('data-days'), 10);
-      var start = today();
-      var end = addDays(start, days);
-      var planLabels = { monthly: 'Monthly', '3months': '3 Months', '6months': '6 Months', yearly: 'Yearly', student: 'Student', pt: 'Personal Training' };
-      var planLabel = planLabels[plan.value] || plan.value;
-      var payload = {
-        name: name, phone: phone, birthday: $('fBirth').value || '',
-        goal: $('fGoal').value, photo: $('fPhoto').value.trim(),
-        plan: plan.value, coach: isPT ? coach : '',
-        sessions: isPT ? '12' : '',
-        payMethod: $('fPayMethod').value, paid: $('fPaid').value || '0',
-        startDate: start.toISOString().slice(0, 10), endDate: end.toISOString().slice(0, 10)
-      };
+      // Generate a free 5-digit ID first, then send it with the registration
+      // so the workflow saves this exact ID (not a different one).
+      showLoading('Getting member ID…');
+      genFreeId().then(function (memberId) {
+        var days = parseInt(plan.getAttribute('data-days'), 10);
+        var start = getStartDate();
+        var end = addDays(start, days);
+        var planLabels = { monthly: 'Monthly', '3months': '3 Months', '6months': '6 Months', yearly: 'Yearly' };
+        var planLabel = planLabels[plan.value] || plan.value;
+        var payload = {
+          id: memberId, name: name, phone: phone, birthday: $('fBirth').value || '',
+          goal: $('fGoal') ? $('fGoal').value : '', photo: $('fPhoto') ? $('fPhoto').value.trim() : '',
+          plan: plan.value, coach: isPT ? coach : '',
+          sessions: isPT ? '12' : '',
+          payMethod: $('fPayMethod').value, paid: $('fPaid').value || '0',
+          startDate: dateToISO(start), endDate: dateToISO(end)
+        };
 
-      var btn = $('regSubmit');
-      btn.disabled = true; btn.textContent = 'Registering…';
-      // text/plain (not application/json) on purpose: a JSON content type
-      // makes the browser send a CORS preflight (OPTIONS) first, which the
-      // n8n webhook does not answer, so the request never reaches n8n.
-      // text/plain is a "simple" request, no preflight. The workflow's
-      // Parse node JSON.parses the string body.
-      fetch(WEBHOOK_REGISTER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) })
-        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
-        .then(function (data) {
-          btn.disabled = false; btn.textContent = 'Register Member';
-          if (data && data.ok === false) {
-            showMsg('regMsg', data.message || 'Registration failed. Please check the details and try again.', 'error');
-            return;
-          }
-          showSuccess((data && (data.id || data.memberId)) || genId(), name, data && data.plan ? data.plan : planLabel, end, isPT ? coach : '');
-        })
-        .catch(function () {
-          btn.disabled = false; btn.textContent = 'Register Member';
-          showMsg('regMsg', 'Something went wrong. Please try again.', 'error');
-        });
+        var btn = $('regSubmit');
+        btn.disabled = true; btn.textContent = 'Registering…';
+        showLoading('Registering member…');
+        // text/plain (not application/json) on purpose: a JSON content type
+        // makes the browser send a CORS preflight (OPTIONS) first, which the
+        // n8n webhook does not answer, so the request never reaches n8n.
+        // text/plain is a "simple" request, no preflight. The workflow's
+        // Parse node JSON.parses the string body.
+        fetch(WEBHOOK_REGISTER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) })
+          .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            btn.disabled = false; btn.textContent = 'Register Member';
+            hideLoading();
+            // Only show "Member registered" when the workflow confirms the
+            // save by returning the MemberID. An empty/early 200 (e.g. the
+            // workflow was stopped, or the Webhook answered before the
+            // workflow finished) must NOT look like a success, otherwise
+            // staff think a member is registered when they are not.
+            var savedId = data && (data.MemberID || data.memberId || data.id);
+            if (!savedId) {
+              showMsg('regMsg', (data && data.message) || 'Registration was not confirmed. The member may not have been saved - please check the Members sheet before trying again.', 'error');
+              return;
+            }
+            showSuccess(savedId, name, planLabel, end, isPT ? coach : '', phone, (data && data.whatsapp) || '', (data && (data.InvoiceNo || data.invoiceNo)) || '');
+          })
+          .catch(function () {
+            btn.disabled = false; btn.textContent = 'Register Member';
+            hideLoading();
+            showMsg('regMsg', 'Something went wrong. Please try again.', 'error');
+          });
+      });
+      } // end continueRegister
     });
 
     // Check
@@ -352,48 +1429,1024 @@
       var state = 'active';
       if (m.status === 'Cancelled') state = 'cancelled';
       else if (m.status === 'Frozen') state = 'frozen';
+      else if (m.status === 'Inactive') state = 'inactive';
       else if (today() > m.end) state = 'expired';
+      // daysLeft: use the webhook's value when present, otherwise count
+      // from StartDate when the membership hasn't started yet.
+      // Never show a negative number — an ended membership shows 0.
+      var base = (m.start && m.start > today()) ? m.start : today();
+      var daysLeft = Math.max(0, (typeof m.daysLeft === 'number') ? m.daysLeft : daysBetween(base, m.end));
       if (state === 'active') {
         renderResult('ok', 'Active', m.name, 'Welcome to the gym',
-          m.plan + ' — <b>' + daysBetween(today(), m.end) + ' days left</b> — ends ' + fmtDate(m.end));
+          m.plan + ' — <b>' + daysLeft + ' days left</b> — ends ' + fmtDate(m.end) + (typeof m.freezeRemain === 'number' ? ' — <b>' + m.freezeRemain + '</b> freeze days left' : '') + (typeof m.spaRemain === 'number' ? ' — <b>' + m.spaRemain + '</b> spa sessions left' : '') + (typeof m.invitationRemain === 'number' ? ' — <b>' + m.invitationRemain + '</b> invitation' + (m.invitationRemain === 1 ? '' : 's') + ' left' : ''));
       } else if (state === 'expired') {
         renderResult('expired', 'Expired', m.name, 'Please renew before entry',
           m.plan + ' — ended on <b>' + fmtDate(m.end) + '</b>');
       } else if (state === 'frozen') {
         renderResult('frozen', 'Frozen', m.name, 'Please contact the gym',
+          m.plan + ' — ends ' + fmtDate(m.end) + (typeof m.freezeRemain === 'number' ? ' — <b>' + m.freezeRemain + '</b> freeze days left' : '') + (typeof m.spaRemain === 'number' ? ' — <b>' + m.spaRemain + '</b> spa sessions left' : '') + (typeof m.invitationRemain === 'number' ? ' — <b>' + m.invitationRemain + '</b> invitation' + (m.invitationRemain === 1 ? '' : 's') + ' left' : ''));
+      } else if (state === 'inactive') {
+        renderResult('inactive', 'Inactive', m.name, 'Please contact the gym',
           m.plan + ' — ends ' + fmtDate(m.end));
       } else {
         renderResult('expired', 'Cancelled', m.name, 'Please contact the gym to reactivate.', '');
       }
     }
 
+    // Check by Member ID (5 digits) or by phone number (11 digits, 01...).
+    // Both go to the n8n check webhook (?id= or ?phone=).
+    // Dates may come back as dd-MM-yyyy (n8n) or yyyy-MM-dd (Apps Script).
+    function parseSheetDate(s) {
+      if (!s) return today();
+      var m = String(s).trim().match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
+      if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+      var d = new Date(s);
+      return isNaN(d) ? today() : d;
+    }
     $('checkForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var id = $('checkId').value.trim();
-      if (!id) { renderResult('notfound', '—', '', 'Please enter a member ID first.', ''); return; }
+      var id = $('checkId').value.trim().replace(/[\s-]/g, '');
+      if (!id) { renderResult('notfound', '—', '', 'Please enter a member ID or phone number first.', ''); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { renderResult('notfound', '—', '', 'Enter a 4- or 5-digit member ID or an 11-digit phone number.', ''); return; }
       if (!WEBHOOK_CHECK_URL) { renderResult('notfound', '—', '', 'Checking is not available right now. Please try again later.', ''); return; }
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id);
       var btn = $('checkSubmit');
       btn.disabled = true; btn.textContent = 'Checking…';
-      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + 'id=' + encodeURIComponent(id);
+      showLoading('Checking membership…');
       fetch(url).then(function (res) {
         if (res.status === 404) throw new Error('nf');
         if (!res.ok) throw new Error('bad');
         return res.json();
       }).then(function (data) {
         btn.disabled = false; btn.textContent = 'Check';
-        if (!data || !data.found || !data.name) {
-          renderResult('notfound', 'Not found', '', 'Member ID not found', 'Check the ID and try again, or register the member first.');
+        hideLoading();
+        if (data && data.ok === false) {
+          renderResult('notfound', '—', '', data.message || 'Checking failed. Please try again.', '');
+        } else if (!data || !data.found || !data.name) {
+          renderResult('notfound', 'Not found', '', 'Member not found', 'Check the ID or phone number and try again, or register the member first.');
         } else {
-          renderFromMember({ id: id, name: data.name, plan: data.plan || '—', status: data.status || 'Active',
-            start: data.startDate ? new Date(data.startDate) : today(),
-            end: data.endDate ? new Date(data.endDate) : today() });
+          renderFromMember({ id: data.memberId || id, name: data.name, plan: data.plan || '—', status: data.status || 'Active',
+            daysLeft: (data.daysLeft != null ? Number(data.daysLeft) : undefined),
+            freezeRemain: (data.freezeRemain != null ? Number(data.freezeRemain) : undefined),
+            spaRemain: (data.spaRemain != null ? Number(data.spaRemain) : undefined),
+            invitationRemain: (data.invitationRemain != null ? Number(data.invitationRemain) : undefined),
+            start: parseSheetDate(data.startDate),
+            end: parseSheetDate(data.endDate) });
         }
       }).catch(function (err) {
         btn.disabled = false; btn.textContent = 'Check';
-        if (err.message === 'nf') renderResult('notfound', 'Not found', '', 'Member ID not found', 'Check the ID and try again, or register the member first.');
+        hideLoading();
+        if (err.message === 'nf') renderResult('notfound', 'Not found', '', 'Member not found', 'Check the ID or phone number and try again, or register the member first.');
         else renderResult('notfound', '—', '', 'Something went wrong. Please try again.', '');
       });
     });
+
+    // Member Details — its own tab. Finding a member here does NOT record
+    // attendance (the Check tab is the check-in; this one is not).
+    // It needs the Check workflow to return the extra fields (phone,
+    // birthday, freezeUsedDays, freezeEnd, spaUsedDays, invitationUsed)
+    // — see the updated "Code in JavaScript" node for the Check workflow.
+    $('detailsFindForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = $('dtId').value.trim().replace(/[\s-]/g, '');
+      var wrap = $('detailsResult');
+      wrap.style.display = 'none';
+      showMsg('detailsMsg', '', '');
+      if (!id) { showMsg('detailsMsg', 'Please enter a member ID or phone number first.', 'error'); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { showMsg('detailsMsg', 'Enter a 4- or 5-digit member ID or an 11-digit phone number.', 'error'); return; }
+      if (!WEBHOOK_CHECK_URL) { showMsg('detailsMsg', 'Checking is not available right now.', 'error'); return; }
+      // for=details: tells the check workflow this is a Details lookup, NOT a
+      // check-in — so it must NOT write an Attendance row for this member.
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id) + '&for=details';
+      var btn = $('dtFindBtn');
+      btn.disabled = true; btn.textContent = 'Finding…';
+      showLoading('Finding member…');
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('bad');
+        return res.json();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        if (!data || !data.found || !data.name) {
+          showMsg('detailsMsg', 'Member not found. Check the ID or phone number and try again.', 'error');
+          return;
+        }
+        renderMemberDetails(data, id);
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        showMsg('detailsMsg', 'Something went wrong. Please try again.', 'error');
+      });
+    });
+
+    function renderMemberDetails(data, searchedId) {
+      var end = parseSheetDate(data.endDate);
+      var start = parseSheetDate(data.startDate);
+      // Days left: prefer the webhook's value, otherwise count from
+      // StartDate when the membership hasn't started yet.
+      var base = (start > today()) ? start : today();
+      var daysLeft = (data.daysLeft != null ? Number(data.daysLeft) : daysBetween(base, end));
+      var daysLeftText = String(daysLeft);
+      if (daysLeft < 0) daysLeftText = 'Ended ' + Math.abs(daysLeft) + ' day(s) ago';
+      else if (daysLeft === 0) daysLeftText = '0 (ends today)';
+      // Phone: the sheet sometimes stores it as a number and drops the leading 0.
+      var phone = String(data.phone || '');
+      if (/^1\d{9}$/.test(phone)) phone = '0' + phone;
+      var status = data.status || 'Active';
+      var rows = [
+        ['Member ID', String(data.memberId || searchedId)],
+        ['Name', data.name],
+        ['Phone', phone || '—'],
+        ['Date of birth', data.birthday || '—'],
+        ['Plan', data.plan || '—'],
+        ['Status', status],
+        ['Start date', data.startDate ? fmtDate(start) : '—'],
+        ['End date', data.endDate ? fmtDate(end) : '—'],
+        ['Days left', daysLeftText],
+        ['Freeze used', (data.freezeUsedDays != null ? data.freezeUsedDays : '—') + ' day(s)'],
+        ['Freeze left', (data.freezeRemain != null ? data.freezeRemain : '—') + ' day(s)'],
+        ['Freeze ends', data.freezeEnd ? fmtDate(parseSheetDate(data.freezeEnd)) : '—'],
+        ['Spa used', (data.spaUsedDays != null ? data.spaUsedDays : '—') + ' session(s)'],
+        ['Spa left', (data.spaRemain != null ? data.spaRemain : '—') + ' session(s)'],
+        ['Invitations used', (data.invitationUsed != null ? String(data.invitationUsed) : '—')],
+        ['Invitations left', (data.invitationRemain != null ? String(data.invitationRemain) : '—')]
+      ];
+      $('detailsHead').textContent = data.name + ' — ' + status;
+      var list = $('detailsList');
+      list.innerHTML = rows.map(function (r) {
+        return '<div><span>' + r[0] + '</span><b></b></div>';
+      }).join('');
+      var bs = list.querySelectorAll('b');
+      rows.forEach(function (r, i) { bs[i].textContent = r[1]; });
+      $('detailsResult').style.display = '';
+    }
+
+    // Freeze — its own tab. Finding a member here does NOT record
+    // attendance (the Check tab is the check-in; this one is not).
+    var freezeMember = null;
+    function updateFreezeHint() {
+      var hint = $('fzHint');
+      if (!freezeMember) { hint.textContent = ''; return; }
+      var canFreeze = (freezeMember.status === 'Active' || freezeMember.status === 'Frozen') && freezeMember.freezeRemain !== 0;
+      $('fzDays').disabled = !canFreeze;
+      $('fzFreezeBtn').disabled = !canFreeze;
+      if (freezeMember.freezeRemain === 0) {
+        hint.textContent = 'No freeze days left for this member.';
+      } else if (!canFreeze) {
+        hint.textContent = 'Freezing is only available for active memberships (this one is ' + freezeMember.status + ').';
+      } else if (freezeMember.freezeRemain != null) {
+        hint.textContent = (freezeMember.status === 'Frozen' ? 'This membership is frozen — freezing again extends the freeze. ' : '') + 'Freeze days left: ' + freezeMember.freezeRemain + '.';
+      } else {
+        hint.textContent = '';
+      }
+    }
+    // The Cancel button only shows while the member is actually frozen.
+    function updateCancelBtn() {
+      var b = $('fzCancelBtn');
+      if (!b) return;
+      b.style.display = (freezeMember && freezeMember.status === 'Frozen') ? '' : 'none';
+    }
+
+    $('freezeFindForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = $('fzId').value.trim().replace(/[\s-]/g, '');
+      var info = $('freezeInfo');
+      info.classList.remove('show');
+      info.classList.remove('refused');
+      $('freezeForm').style.display = 'none';
+      freezeMember = null;
+      updateCancelBtn();
+      if (!id) { info.textContent = 'Please enter a member ID or phone number first.'; info.classList.add('show'); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { info.textContent = 'Enter a 4- or 5-digit member ID or an 11-digit phone number.'; info.classList.add('show'); return; }
+      if (!WEBHOOK_CHECK_URL) { info.textContent = 'Checking is not available right now.'; info.classList.add('show'); return; }
+      // for=freeze: tells the check workflow this is a Freeze lookup, NOT a
+      // check-in — so it must NOT write an Attendance row for this member.
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id) + '&for=freeze';
+      var btn = $('fzFindBtn');
+      btn.disabled = true; btn.textContent = 'Finding…';
+      showLoading('Finding member…');
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('bad');
+        return res.json();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        if (!data || !data.found || !data.name) {
+          info.textContent = 'Member not found. Check the ID or phone number and try again.';
+          info.classList.add('show');
+          return;
+        }
+        var end = parseSheetDate(data.endDate);
+        var start = parseSheetDate(data.startDate);
+        var daysLeft = Math.max(0, (data.daysLeft != null ? Number(data.daysLeft) : daysBetween((start > today() ? start : today()), end)));
+        var fr = (data.freezeRemain != null ? Number(data.freezeRemain) : null);
+        freezeMember = { id: data.memberId || id, name: data.name, plan: data.plan || '—', status: data.status || 'Active', start: start, end: end, daysLeft: daysLeft, freezeRemain: fr };
+        info.textContent = data.name + ' — ' + freezeMember.plan + ' — ' + freezeMember.status + ' — ends ' + fmtDate(end) + ' (' + daysLeft + ' days left)';
+        info.classList.add('show');
+        info.classList.toggle('refused', (freezeMember.status !== 'Active' && freezeMember.status !== 'Frozen') || freezeMember.freezeRemain === 0);
+        $('freezeForm').style.display = '';
+        showMsg('freezeMsg', '', '');
+        updateFreezeHint();
+        updateCancelBtn();
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        info.textContent = 'Something went wrong. Please try again.';
+        info.classList.add('show');
+      });
+    });
+
+    // Freeze the found member for N days.
+    $('freezeForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!freezeMember) return;
+      var days = parseInt($('fzDays').value, 10);
+      if (!days || days < 1) { showMsg('freezeMsg', 'Enter how many days to freeze.', 'error'); $('fzDays').focus(); return; }
+      if (freezeMember.freezeRemain != null && days > freezeMember.freezeRemain) { showMsg('freezeMsg', 'Only ' + freezeMember.freezeRemain + ' freeze days left for this member.', 'error'); return; }
+      if (!WEBHOOK_FREEZE_URL) { showMsg('freezeMsg', 'Freeze is not connected yet. Add the n8n freeze webhook URL (WEBHOOK_FREEZE_URL) first.', 'error'); return; }
+      var btn = $('fzFreezeBtn');
+      btn.disabled = true; btn.textContent = 'Freezing…';
+      showLoading('Freezing membership…');
+      fetch(WEBHOOK_FREEZE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ memberId: freezeMember.id, days: days }) })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          btn.disabled = false; btn.textContent = 'Freeze';
+          hideLoading();
+          if (!data || data.ok !== true) { showMsg('freezeMsg', (data && data.message) || 'Freeze was not confirmed. It may not have been saved - please check the Members sheet before trying again.', 'error'); return; }
+          var fe = (data && data.freezeEnd) ? data.freezeEnd : '';
+          var rem = (data && data.freezeRemain != null) ? data.freezeRemain : null;
+          var ne = (data && data.endDate) ? data.endDate : '';
+          var msg = 'Frozen for ' + days + ' day' + (days > 1 ? 's' : '') + (fe ? ' — frozen until ' + fe : '') + (ne ? ' — new end date: ' + ne : '') + (rem != null ? ' — ' + rem + ' freeze days left.' : '.');
+          freezeMember.status = 'Frozen';
+          if (rem != null) freezeMember.freezeRemain = rem;
+          if (ne) freezeMember.end = parseSheetDate(ne);
+          $('fzDays').value = '';
+          // Refresh the info bar with the new status / end date / freeze days left.
+          var info = $('freezeInfo');
+          info.textContent = freezeMember.name + ' — ' + freezeMember.plan + ' — Frozen — ends ' + fmtDate(freezeMember.end);
+          info.classList.add('show');
+          info.classList.toggle('refused', freezeMember.freezeRemain === 0);
+          updateFreezeHint();
+          updateCancelBtn();
+          showMsg('freezeMsg', msg, 'ok');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Freeze';
+          hideLoading();
+          showMsg('freezeMsg', 'Something went wrong. Please try again.', 'error');
+        });
+    });
+
+    // Cancel the active freeze: the days still left in the freeze go back
+    // to FreezeRemain and FreezeEnd is cleared. The days already spent
+    // frozen stay used. Sends { memberId, cancel:true } to the same
+    // freeze webhook — the workflow's Calc handles the cancel branch.
+    $('fzCancelBtn').addEventListener('click', function () {
+      if (!freezeMember || freezeMember.status !== 'Frozen') return;
+      if (!WEBHOOK_FREEZE_URL) { showMsg('freezeMsg', 'Freeze is not connected yet. Add the n8n freeze webhook URL (WEBHOOK_FREEZE_URL) first.', 'error'); return; }
+      var btn = $('fzCancelBtn');
+      btn.disabled = true; btn.textContent = 'Cancelling…';
+      showLoading('Cancelling freeze…');
+      fetch(WEBHOOK_FREEZE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ memberId: freezeMember.id, cancel: true }) })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          btn.disabled = false; btn.textContent = 'Cancel freeze';
+          hideLoading();
+          if (!data || data.ok !== true) { showMsg('freezeMsg', (data && data.message) || 'Cancel was not confirmed. The freeze may still be active - please check the Members sheet before trying again.', 'error'); return; }
+          var ret = (data && data.daysReturned != null) ? data.daysReturned : null;
+          var rem = (data && data.freezeRemain != null) ? data.freezeRemain : null;
+          var ne = (data && data.endDate) ? data.endDate : '';
+          var msg = 'Freeze cancelled' + (ret != null ? ' — ' + ret + ' day' + (ret === 1 ? '' : 's') + ' returned' : '') + (rem != null ? ' — ' + rem + ' freeze days left.' : '.');
+          freezeMember.status = 'Active';
+          if (rem != null) freezeMember.freezeRemain = rem;
+          if (ne) freezeMember.end = parseSheetDate(ne);
+          var info = $('freezeInfo');
+          info.textContent = freezeMember.name + ' — ' + freezeMember.plan + ' — Active — ends ' + fmtDate(freezeMember.end);
+          info.classList.add('show');
+          info.classList.toggle('refused', freezeMember.freezeRemain === 0);
+          updateCancelBtn();
+          updateFreezeHint();
+          showMsg('freezeMsg', msg, 'ok');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Cancel freeze';
+          hideLoading();
+          showMsg('freezeMsg', 'Something went wrong. Please try again.', 'error');
+        });
+    });
+
+    // Spa — its own tab. Finding a member here does NOT record
+    // attendance (the Check tab is the check-in; this one is not).
+    var spaMember = null;
+    function updateSpaHint() {
+      var hint = $('spaHint');
+      if (!spaMember) { hint.textContent = ''; return; }
+      var canUse = spaMember.status === 'Active' && spaMember.spaRemain !== 0;
+      $('spSessions').disabled = !canUse;
+      $('spUseBtn').disabled = !canUse;
+      if (spaMember.spaRemain === 0) {
+        hint.textContent = 'No spa sessions left for this member.';
+      } else if (!canUse) {
+        hint.textContent = 'Using spa is only available for active memberships (this one is ' + spaMember.status + ').';
+      } else if (spaMember.spaRemain != null) {
+        hint.textContent = 'Spa sessions left: ' + spaMember.spaRemain + '.';
+      } else {
+        hint.textContent = '';
+      }
+    }
+
+    $('spaFindForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = $('spId').value.trim().replace(/[\s-]/g, '');
+      var info = $('spaInfo');
+      info.classList.remove('show');
+      info.classList.remove('refused');
+      $('spaForm').style.display = 'none';
+      spaMember = null;
+      if (!id) { info.textContent = 'Please enter a member ID or phone number first.'; info.classList.add('show'); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { info.textContent = 'Enter a 4- or 5-digit member ID or an 11-digit phone number.'; info.classList.add('show'); return; }
+      if (!WEBHOOK_CHECK_URL) { info.textContent = 'Checking is not available right now.'; info.classList.add('show'); return; }
+      // for=spa: tells the check workflow this is a Spa lookup, NOT a
+      // check-in — so it must NOT write an Attendance row for this member.
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id) + '&for=spa';
+      var btn = $('spFindBtn');
+      btn.disabled = true; btn.textContent = 'Finding…';
+      showLoading('Finding member…');
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('bad');
+        return res.json();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        if (!data || !data.found || !data.name) {
+          info.textContent = 'Member not found. Check the ID or phone number and try again.';
+          info.classList.add('show');
+          return;
+        }
+        var end = parseSheetDate(data.endDate);
+        var start = parseSheetDate(data.startDate);
+        var daysLeft = Math.max(0, (data.daysLeft != null ? Number(data.daysLeft) : daysBetween((start > today() ? start : today()), end)));
+        var sr = (data.spaRemain != null ? Number(data.spaRemain) : null);
+        spaMember = { id: data.memberId || id, name: data.name, plan: data.plan || '—', status: data.status || 'Active', start: start, end: end, daysLeft: daysLeft, spaRemain: sr };
+        info.textContent = data.name + ' — ' + spaMember.plan + ' — ' + spaMember.status + ' — ends ' + fmtDate(end) + ' (' + daysLeft + ' days left)';
+        info.classList.add('show');
+        info.classList.toggle('refused', spaMember.status !== 'Active' || spaMember.spaRemain === 0);
+        $('spaForm').style.display = '';
+        showMsg('spaMsg', '', '');
+        updateSpaHint();
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        info.textContent = 'Something went wrong. Please try again.';
+        info.classList.add('show');
+      });
+    });
+
+    // Use spa sessions for the found member.
+    $('spaForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!spaMember) return;
+      var sessions = parseInt($('spSessions').value, 10);
+      if (!sessions || sessions < 1) { showMsg('spaMsg', 'Enter how many spa sessions to use.', 'error'); $('spSessions').focus(); return; }
+      if (spaMember.spaRemain != null && sessions > spaMember.spaRemain) { showMsg('spaMsg', 'Only ' + spaMember.spaRemain + ' spa sessions left for this member.', 'error'); return; }
+      if (!WEBHOOK_SPA_URL) { showMsg('spaMsg', 'Spa is not connected yet. Add the n8n spa webhook URL (WEBHOOK_SPA_URL) first.', 'error'); return; }
+      var btn = $('spUseBtn');
+      btn.disabled = true; btn.textContent = 'Using…';
+      showLoading('Using spa sessions…');
+      fetch(WEBHOOK_SPA_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ memberId: spaMember.id, sessions: sessions }) })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          btn.disabled = false; btn.textContent = 'Use spa';
+          hideLoading();
+          if (!data || data.ok !== true) { showMsg('spaMsg', (data && data.message) || 'Spa use was not confirmed. It may not have been recorded - please check the Members sheet before trying again.', 'error'); return; }
+          var rem = (data && data.spaRemain != null) ? data.spaRemain : null;
+          var msg = 'Used ' + sessions + ' spa session' + (sessions > 1 ? 's' : '') + (rem != null ? ' — ' + rem + ' spa sessions left.' : '.');
+          if (rem != null) spaMember.spaRemain = rem;
+          $('spSessions').value = '';
+          // Refresh the info bar with the new spa sessions left.
+          var info = $('spaInfo');
+          info.textContent = spaMember.name + ' — ' + spaMember.plan + ' — ' + spaMember.status + ' — ends ' + fmtDate(spaMember.end);
+          info.classList.add('show');
+          info.classList.toggle('refused', spaMember.status !== 'Active' || spaMember.spaRemain === 0);
+          updateSpaHint();
+          showMsg('spaMsg', msg, 'ok');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Use spa';
+          hideLoading();
+          showMsg('spaMsg', 'Something went wrong. Please try again.', 'error');
+        });
+    });
+
+    // Invitation — its own tab. Finding a member here does NOT record
+    // attendance (the Check tab is the check-in; this one is not).
+    var invMember = null;
+    var invCount = 0;
+    function updateInvHint() {
+      var hint = $('ivHint');
+      if (!invMember) { hint.textContent = ''; return; }
+      var canUse = invMember.status === 'Active' && invMember.invitationRemain != null && invMember.invitationRemain !== 0;
+      $('ivCount').disabled = !canUse;
+      $('ivCountBtn').disabled = !canUse;
+      if (invMember.invitationRemain == null) {
+        hint.textContent = 'Invitation limit is not available — add invitationRemain to the Check workflow first.';
+      } else if (invMember.invitationRemain === 0) {
+        hint.textContent = 'No invitations left for this member.';
+      } else if (invMember.status !== 'Active') {
+        hint.textContent = 'Using invitations is only available for active memberships (this one is ' + invMember.status + ').';
+      } else {
+        hint.textContent = 'Invitations left: ' + invMember.invitationRemain + '.';
+      }
+    }
+
+    $('invFindForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = $('ivId').value.trim().replace(/[\s-]/g, '');
+      var info = $('invInfo');
+      info.classList.remove('show');
+      info.classList.remove('refused');
+      $('invCountForm').style.display = 'none';
+      $('invGuestsForm').style.display = 'none';
+      invMember = null;
+      invCount = 0;
+      if (!id) { info.textContent = 'Please enter a member ID or phone number first.'; info.classList.add('show'); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { info.textContent = 'Enter a 4- or 5-digit member ID or an 11-digit phone number.'; info.classList.add('show'); return; }
+      if (!WEBHOOK_CHECK_URL) { info.textContent = 'Checking is not available right now.'; info.classList.add('show'); return; }
+      // for=invitation: tells the check workflow this is an Invitation
+      // lookup, NOT a check-in — so it must NOT write an Attendance row.
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id) + '&for=invitation';
+      var btn = $('ivFindBtn');
+      btn.disabled = true; btn.textContent = 'Finding…';
+      showLoading('Finding member…');
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('bad');
+        return res.json();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        if (!data || !data.found || !data.name) {
+          info.textContent = 'Member not found. Check the ID or phone number and try again.';
+          info.classList.add('show');
+          return;
+        }
+        var end = parseSheetDate(data.endDate);
+        var start = parseSheetDate(data.startDate);
+        var daysLeft = Math.max(0, (data.daysLeft != null ? Number(data.daysLeft) : daysBetween((start > today() ? start : today()), end)));
+        var ir = (data.invitationRemain != null ? Number(data.invitationRemain) : null);
+        invMember = { id: data.memberId || id, name: data.name, plan: data.plan || '—', status: data.status || 'Active', start: start, end: end, daysLeft: daysLeft, invitationRemain: ir };
+        info.textContent = data.name + ' — ' + invMember.plan + ' — ' + invMember.status + ' — ends ' + fmtDate(end) + ' (' + daysLeft + ' days left)' + (ir != null ? ' — ' + ir + ' invitations left' : '');
+        info.classList.add('show');
+        info.classList.toggle('refused', invMember.status !== 'Active' || invMember.invitationRemain === 0);
+        $('invCountForm').style.display = '';
+        showMsg('invCountMsg', '', '');
+        showMsg('invMsg', '', '');
+        updateInvHint();
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        info.textContent = 'Something went wrong. Please try again.';
+        info.classList.add('show');
+      });
+    });
+
+    // How many invitations? Check the member's limit, then build one
+    // name + phone row per guest.
+    $('invCountForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!invMember) return;
+      var n = parseInt($('ivCount').value, 10);
+      if (!n || n < 1) { showMsg('invCountMsg', 'Enter how many invitations to use.', 'error'); $('ivCount').focus(); return; }
+      if (invMember.invitationRemain != null && n > invMember.invitationRemain) { showMsg('invCountMsg', 'Only ' + invMember.invitationRemain + ' invitation' + (invMember.invitationRemain === 1 ? '' : 's') + ' left for this member.', 'error'); return; }
+      invCount = n;
+      var wrap = $('invGuests');
+      var html = '';
+      for (var i = 0; i < n; i++) {
+        html += '<div class="row" style="margin-top:10px"><div><label>Guest ' + (i + 1) + ' name <span class="req">*</span></label><input type="text" class="iv-guest-name" placeholder="Guest name" /></div><div><label>Guest ' + (i + 1) + ' phone <span class="req">*</span></label><input type="tel" class="iv-guest-phone" placeholder="01xxxxxxxxx" /></div></div>';
+      }
+      wrap.innerHTML = html;
+      $('invGuestsForm').style.display = '';
+      showMsg('invCountMsg', '', '');
+      showMsg('invMsg', '', '');
+    });
+
+    // Send the guests to the invitation webhook.
+    $('invGuestsForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!invMember || !invCount) return;
+      var names = document.querySelectorAll('.iv-guest-name');
+      var phones = document.querySelectorAll('.iv-guest-phone');
+      var guests = [];
+      for (var i = 0; i < invCount; i++) {
+        var gName = (names[i] ? names[i].value : '').trim();
+        var gPhone = (phones[i] ? phones[i].value : '').trim().replace(/[\s-]/g, '');
+        if (!gName) { showMsg('invMsg', 'Enter the name for guest ' + (i + 1) + '.', 'error'); if (names[i]) names[i].focus(); return; }
+        if (!/^01[0-9]{9}$/.test(gPhone)) { showMsg('invMsg', 'Guest ' + (i + 1) + ' phone must be 11 digits and start with 01.', 'error'); if (phones[i]) phones[i].focus(); return; }
+        guests.push({ name: gName, phone: gPhone });
+      }
+      if (!WEBHOOK_INVITATION_URL) { showMsg('invMsg', 'Invitation is not connected yet. Add the n8n invitation webhook URL (WEBHOOK_INVITATION_URL) first.', 'error'); return; }
+      var btn = $('ivSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Using…';
+      showLoading('Using invitations…');
+      fetch(WEBHOOK_INVITATION_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ memberId: invMember.id, count: invCount, guests: guests }) })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          btn.disabled = false; btn.textContent = 'Use invitations';
+          hideLoading();
+          if (!data || data.ok !== true) { showMsg('invMsg', (data && data.message) || 'Invitation use was not confirmed. It may not have been recorded - please check the Members sheet before trying again.', 'error'); return; }
+          var rem = (data && data.invitationRemain != null) ? data.invitationRemain : null;
+          var msg = 'Used ' + invCount + ' invitation' + (invCount > 1 ? 's' : '') + (rem != null ? ' — ' + rem + ' invitation' + (rem === 1 ? '' : 's') + ' left.' : '.');
+          if (rem != null) invMember.invitationRemain = rem;
+          $('invGuests').innerHTML = '';
+          $('invGuestsForm').style.display = 'none';
+          $('ivCount').value = '';
+          invCount = 0;
+          var info = $('invInfo');
+          info.textContent = invMember.name + ' — ' + invMember.plan + ' — ' + invMember.status + ' — ends ' + fmtDate(invMember.end) + (rem != null ? ' — ' + rem + ' invitations left' : '');
+          info.classList.add('show');
+          info.classList.toggle('refused', invMember.status !== 'Active' || invMember.invitationRemain === 0);
+          updateInvHint();
+          showMsg('invMsg', msg, 'ok');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Use invitations';
+          hideLoading();
+          showMsg('invMsg', 'Something went wrong. Please try again.', 'error');
+        });
+    });
+
+    // Renew
+    var renewMember = null;
+    function selectedRenewPlan() {
+      var rs = document.querySelectorAll('input[name="renewPlan"]');
+      for (var i = 0; i < rs.length; i++) if (rs[i].checked) return rs[i];
+      return null;
+    }
+    // Renewal starts from the current end date when it is still in the
+    // future, otherwise from today — unless a start date is chosen
+    // in the form, which always wins.
+    function renewStartDate() {
+      var v = $('rStart').value;
+      if (v) { var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      if (!renewMember || !renewMember.end) return today();
+      return renewMember.end > today() ? renewMember.end : today();
+    }
+    function setDefaultRenewStart() { $('rStart').value = dateToISO(renewStartDate()); if (window.__fp && window.__fp.renew) window.__fp.renew.setDate($('rStart').value, false); }
+    function onRenewPlanChange() {
+      var p = selectedRenewPlan();
+      var prev = $('renewPreview');
+      if (!p || !renewMember) { prev.classList.remove('show'); return; }
+      var days = parseInt(p.getAttribute('data-days'), 10);
+      var start = renewStartDate();
+      var end = addDays(start, days);
+      prev.textContent = 'Renews from ' + fmtDate(start) + ', and ends ' + fmtDate(end) + ' (' + days + ' days).';
+      prev.classList.add('show');
+      if (prices[p.value]) $('rPaid').value = prices[p.value];
+    }
+    document.querySelectorAll('input[name="renewPlan"]').forEach(function (r) { r.addEventListener('change', onRenewPlanChange); });
+    $('rStart').addEventListener('change', onRenewPlanChange);
+
+    $('renewFindForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = $('rId').value.trim().replace(/[\s-]/g, '');
+      var info = $('renewInfo');
+      info.classList.remove('show');
+      $('renewForm').style.display = 'none';
+      $('renewSuccess').classList.remove('show');
+      renewMember = null;
+      if (!id) { info.textContent = 'Please enter a member ID or phone number first.'; info.classList.add('show'); return; }
+      var isPhone = /^01[0-9]{9}$/.test(id);
+      var isId = /^[0-9]{4,5}$/.test(id);
+      if (!isPhone && !isId) { info.textContent = 'Enter a 4- or 5-digit member ID or an 11-digit phone number.'; info.classList.add('show'); return; }
+      if (!WEBHOOK_CHECK_URL) { info.textContent = 'Checking is not available right now.'; info.classList.add('show'); return; }
+      // for=renew: tells the check workflow this is a Renew lookup, NOT a
+      // check-in — so it must NOT write an Attendance row for this member.
+      var url = WEBHOOK_CHECK_URL + (WEBHOOK_CHECK_URL.indexOf('?') === -1 ? '?' : '&') + (isPhone ? 'phone=' : 'id=') + encodeURIComponent(id) + '&for=renew';
+      var btn = $('rFindBtn');
+      btn.disabled = true; btn.textContent = 'Finding…';
+      showLoading('Finding member…');
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('bad');
+        return res.json();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        if (!data || !data.found || !data.name) {
+          info.textContent = 'Member not found. Check the ID or phone number and try again.';
+          info.classList.add('show');
+          return;
+        }
+        var end = parseSheetDate(data.endDate);
+        var start = parseSheetDate(data.startDate);
+        var daysLeft = Math.max(0, (data.daysLeft != null ? Number(data.daysLeft) : daysBetween((start > today() ? start : today()), end)));
+        renewMember = { id: data.memberId || id, name: data.name, phone: data.phone || '', plan: data.plan || '—', status: data.status || 'Active', start: start, end: end, daysLeft: daysLeft };
+        info.textContent = data.name + ' — ' + renewMember.plan + ' — ' + renewMember.status + ' — ends ' + fmtDate(end) + ' (' + daysLeft + ' days left)';
+        info.classList.add('show');
+        // Show the renew form FIRST, before the preview math below, so a
+        // bad date can never leave the member found with no form to renew.
+        var rf = $('renewForm');
+        if (rf) rf.style.display = '';
+        try { setDefaultRenewStart(); onRenewPlanChange(); } catch (e) { /* preview failed, form is still shown */ }
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Find';
+        hideLoading();
+        info.textContent = 'Something went wrong. Please try again.';
+        info.classList.add('show');
+      });
+    });
+
+    $('renewForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!renewMember) { showMsg('renewMsg', 'Find the member first.', 'error'); return; }
+      var plan = selectedRenewPlan();
+      if (!plan) { showMsg('renewMsg', 'Please choose a plan.', 'error'); return; }
+      var paidVal = $('rPaid').value.trim();
+      if (!paidVal || Number(paidVal) <= 0) { showMsg('renewMsg', 'Please enter the amount paid.', 'error'); $('rPaid').focus(); return; }
+      if (!WEBHOOK_RENEW_URL) { showMsg('renewMsg', 'Renew is not connected yet. Add the n8n renew webhook URL (WEBHOOK_RENEW_URL) first.', 'error'); return; }
+      var days = parseInt(plan.getAttribute('data-days'), 10);
+      var start = renewStartDate();
+      var end = addDays(start, days);
+      var planLabels = { monthly: 'Monthly', '3months': '3 Months', '6months': '6 Months', yearly: 'Yearly' };
+      var payload = {
+        renew: true, id: renewMember.id, memberId: renewMember.id, name: renewMember.name, phone: renewMember.phone || '',
+        plan: plan.value, payMethod: $('rPayMethod').value, paid: $('rPaid').value || '0',
+        startDate: dateToISO(start), endDate: dateToISO(end)
+      };
+      var btn = $('renewSubmit');
+      btn.disabled = true; btn.textContent = 'Renewing…';
+      showLoading('Renewing membership…');
+      fetch(WEBHOOK_RENEW_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          btn.disabled = false; btn.textContent = 'Renew Membership';
+          hideLoading();
+          if (!data || data.ok !== true) { showMsg('renewMsg', (data && data.message) || 'Renewal was not confirmed. It may not have been saved - please check the Members sheet before trying again.', 'error'); return; }
+          var invoiceNo = (data && (data.InvoiceNo || data.invoiceNo)) || '';
+          // New dates: prefer what n8n returned, fall back to the local calc.
+          var newEnd = (data && data.endDate) ? parseSheetDate(data.endDate) : end;
+          var newStart = (data && data.startDate) ? parseSheetDate(data.startDate) : start;
+          var newDays = Math.max(0, daysBetween(today(), newEnd));
+          var newPlanLabel = planLabels[plan.value] || plan.value;
+          var succ = $('renewSuccess');
+          succ.innerHTML = '<span class="badge">Renewed ✓</span><h3></h3><p><b></b></p><p class="det"></p>' + (invoiceNo ? '<p class="det">Invoice No: <b></b></p>' : '');
+          succ.querySelector('h3').textContent = renewMember.name + ' — ' + newPlanLabel;
+          succ.querySelector('p b').textContent = 'Starts ' + fmtDate(newStart) + ' — New end date: ' + fmtDate(newEnd);
+          succ.querySelectorAll('.det')[0].innerHTML = '<b>' + newDays + ' days left</b> — ends ' + fmtDate(newEnd);
+          if (invoiceNo) succ.querySelectorAll('.det')[1].querySelector('b').textContent = invoiceNo;
+          // NOTE: .result is display:none in CSS — inline style alone does
+          // NOT show it; the 'show' class is what makes it visible.
+          succ.style.display = '';
+          succ.classList.add('show');
+          $('renewForm').style.display = 'none';
+          // Update the member info bar with the NEW data, so it shows the
+          // renewal instead of the old expiry — no need to press Find again.
+          renewMember = { id: renewMember.id, name: renewMember.name, phone: renewMember.phone || '', plan: newPlanLabel, status: 'Active', start: newStart, end: newEnd, daysLeft: newDays };
+          var rInfo = $('renewInfo');
+          rInfo.textContent = renewMember.name + ' — ' + renewMember.plan + ' — Active — ends ' + fmtDate(newEnd) + ' (' + newDays + ' days left)';
+          rInfo.classList.add('show');
+          showMsg('renewMsg', '', '');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Renew Membership';
+          hideLoading();
+          showMsg('renewMsg', 'Something went wrong. Please try again.', 'error');
+        });
+    });
+
+    // Styled date pickers (flatpickr): dark calendar matching the theme.
+    // Header order is year first, then month -- both are styled dropdowns
+    // like the Lead source one (native selects cannot be styled). The year
+    // opens a grid (20 years per page); the month opens all 12 months.
+    // The native year input is hidden by JS only after the buttons exist,
+    // so it stays visible if this code ever fails. Falls back to the
+    // native date input if the library fails to load (offline).
+    (function () {
+      if (!window.flatpickr) return;
+      var PAGE = 20, SPAN = 100;
+      var CHEV = '<svg class="fp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      function addHook(fp, name, fn) {
+        if (!Array.isArray(fp.config[name])) fp.config[name] = [];
+        fp.config[name].push(fn);
+      }
+      function addHeaderPickers(fp, maxYear) {
+        var MONTHS = fp.l10n.months.longhand;
+        var minYear = maxYear - SPAN + 1;
+        var cal = fp.calendarContainer;
+        var cur = cal.querySelector('.flatpickr-current-month');
+        var yearWrap = cur.querySelector('.numInputWrapper');
+        // Year button + grid panel.
+        var yearBtn = document.createElement('button');
+        yearBtn.type = 'button';
+        yearBtn.className = 'fp-year-btn';
+        yearBtn.title = 'Choose year';
+        yearBtn.innerHTML = '<span class="fp-year-label"></span>' + CHEV;
+        var yearPanel = document.createElement('div');
+        yearPanel.className = 'fp-year-panel';
+        yearPanel.style.display = 'none';
+        var top = fp.currentYear;
+        function renderYears() {
+          top = Math.min(Math.max(top, minYear + PAGE - 1), maxYear);
+          var years = [];
+          for (var y = top; y > top - PAGE && y >= minYear; y--) years.push(y);
+          var h = '<div class="fp-year-head">'
+            + '<button type="button" data-nav="prev"' + (top - PAGE < minYear ? ' disabled' : '') + '>‹</button>'
+            + '<span>' + years[years.length - 1] + ' – ' + years[0] + '</span>'
+            + '<button type="button" data-nav="next"' + (top >= maxYear ? ' disabled' : '') + '>›</button></div>'
+            + '<div class="fp-year-grid">';
+          years.forEach(function (yy) {
+            h += '<button type="button" data-year="' + yy + '"' + (yy === fp.currentYear ? ' class="sel"' : '') + '>' + yy + '</button>';
+          });
+          yearPanel.innerHTML = h + '</div>';
+        }
+        // Month button + panel.
+        var monthBtn = document.createElement('button');
+        monthBtn.type = 'button';
+        monthBtn.className = 'fp-month-btn';
+        monthBtn.innerHTML = '<span class="fp-month-label"></span>' + CHEV;
+        var monthPanel = document.createElement('div');
+        monthPanel.className = 'fp-month-panel';
+        monthPanel.style.display = 'none';
+        MONTHS.forEach(function (name, idx) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('data-month', idx);
+          b.textContent = name;
+          monthPanel.appendChild(b);
+        });
+        function sync() {
+          var yl = yearBtn.querySelector('.fp-year-label');
+          if (yl) yl.textContent = fp.currentYear;
+          var ml = monthBtn.querySelector('.fp-month-label');
+          if (ml) ml.textContent = MONTHS[fp.currentMonth];
+          var bs = monthPanel.querySelectorAll('button');
+          for (var i = 0; i < bs.length; i++) {
+            bs[i].classList.toggle('sel', parseInt(bs[i].getAttribute('data-month'), 10) === fp.currentMonth);
+          }
+        }
+        function closePanels() { yearPanel.style.display = 'none'; monthPanel.style.display = 'none'; }
+        yearBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (yearPanel.style.display === 'none') { closePanels(); top = fp.currentYear; renderYears(); yearPanel.style.display = ''; }
+          else { yearPanel.style.display = 'none'; }
+        });
+        monthBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (monthPanel.style.display === 'none') { closePanels(); sync(); monthPanel.style.display = ''; }
+          else { monthPanel.style.display = 'none'; }
+        });
+        yearPanel.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var t = ev.target;
+          var yr = t.getAttribute && t.getAttribute('data-year');
+          var nav = t.getAttribute && t.getAttribute('data-nav');
+          if (yr) {
+            var y = parseInt(yr, 10);
+            fp.jumpToDate(new Date(y, fp.currentMonth, 1));
+            sync();
+            yearPanel.style.display = 'none';
+          } else if (nav === 'prev') { top -= PAGE; renderYears(); }
+          else if (nav === 'next') { top += PAGE; renderYears(); }
+        });
+        monthPanel.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var t = ev.target.closest ? ev.target.closest('button[data-month]') : null;
+          if (!t) return;
+          fp.jumpToDate(new Date(fp.currentYear, parseInt(t.getAttribute('data-month'), 10), 1));
+          sync();
+          monthPanel.style.display = 'none';
+        });
+        // Year first, then month; hide the native year input only now that
+        // both buttons exist.
+        if (yearWrap) { cur.insertBefore(yearBtn, yearWrap); cur.insertBefore(monthBtn, yearWrap); yearWrap.style.display = 'none'; }
+        else { cur.appendChild(yearBtn); cur.appendChild(monthBtn); }
+        cal.appendChild(yearPanel);
+        cal.appendChild(monthPanel);
+        addHook(fp, 'onMonthChange', sync);
+        addHook(fp, 'onYearChange', sync);
+        addHook(fp, 'onClose', closePanels);
+        sync();
+        return closePanels;
+      }
+      var thisYear = new Date().getFullYear();
+      var fp = {};
+      var closers = [];
+      fp.birth = flatpickr('#fBirth', { dateFormat: 'Y-m-d', maxDate: 'today', monthSelectorType: 'static', disableMobile: true,
+        onReady: function (d, s, i) { closers.push(addHeaderPickers(i, thisYear)); } });
+      fp.start = flatpickr('#fStart', { dateFormat: 'Y-m-d', monthSelectorType: 'static', disableMobile: true,
+        onChange: function () { onPlanChange(); },
+        onReady: function (d, s, i) { closers.push(addHeaderPickers(i, thisYear + 2)); } });
+      fp.renew = flatpickr('#rStart', { dateFormat: 'Y-m-d', monthSelectorType: 'static', disableMobile: true,
+        onChange: function () { onRenewPlanChange(); },
+        onReady: function (d, s, i) { closers.push(addHeaderPickers(i, thisYear + 2)); } });
+      window.__fp = fp;
+      document.addEventListener('click', function (ev) {
+        if (!ev.target.closest || (!ev.target.closest('.fp-year-panel') && !ev.target.closest('.fp-year-btn') && !ev.target.closest('.fp-month-panel') && !ev.target.closest('.fp-month-btn'))) {
+          for (var i = 0; i < closers.length; i++) closers[i]();
+        }
+      });
+      // Keep the pickers in sync when the register form is reset.
+      $('regForm').addEventListener('reset', function () {
+        setTimeout(function () {
+          fp.birth.clear(false);
+          if ($('fStart').value) fp.start.setDate($('fStart').value, false);
+        }, 0);
+      });
+    })();
+
+    // Custom dropdowns: the native <select> popup is rendered by the browser
+    // and cannot be styled (blue highlight), so every select gets a styled
+    // button + panel. The native select stays in the DOM, visually hidden,
+    // as the source of truth -- all existing code keeps reading .value and
+    // listening to 'change'.
+    (function () {
+      var CHEV = '<svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      var openWrap = null;
+      function closeOpen() {
+        if (openWrap) {
+          openWrap.classList.remove('open');
+          openWrap.classList.remove('up');
+          openWrap.querySelector('.dd-panel').style.display = 'none';
+          openWrap.querySelector('.dd-btn').setAttribute('aria-expanded', 'false');
+          var o = openWrap.querySelectorAll('.dd-opt');
+          for (var i = 0; i < o.length; i++) o[i].classList.remove('hi');
+          openWrap = null;
+        }
+      }
+      function sync(wrap) {
+        var sel = wrap.querySelector('select');
+        var btn = wrap.querySelector('.dd-btn');
+        var label = wrap.querySelector('.dd-label');
+        var cur = sel.options[sel.selectedIndex];
+        label.textContent = cur ? cur.textContent.trim() : '';
+        btn.classList.toggle('dd-placeholder', !sel.value);
+        var opts = wrap.querySelectorAll('.dd-opt');
+        for (var i = 0; i < opts.length; i++) {
+          var on = opts[i].getAttribute('data-value') === sel.value;
+          opts[i].classList.toggle('sel', on);
+          opts[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+      }
+      function build(sel) {
+        var wrap = document.createElement('div');
+        wrap.className = 'dd';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        sel.classList.add('dd-native');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span class="dd-label"></span>' + CHEV;
+        // Re-point the <label for="..."> at the custom button. The label
+        // still points at the hidden native <select>: clicking the label
+        // text (the row right above the button) fires a click on the select
+        // and opens the browser's native dropdown (blue highlight) instead
+        // of this panel. Pointing it at the button makes a label click fire
+        // the button's click handler, so the custom panel opens instead.
+        // Also take the hidden select out of the tab order: it is invisible,
+        // and tabbing to it + Enter would open the native dropdown too.
+        sel.setAttribute('tabindex', '-1');
+        if (sel.id) {
+          var lab = document.querySelector('label[for="' + sel.id + '"]');
+          if (lab) {
+            btn.id = sel.id + '-btn';
+            lab.setAttribute('for', btn.id);
+          }
+        }
+        var panel = document.createElement('div');
+        panel.className = 'dd-panel';
+        panel.setAttribute('role', 'listbox');
+        panel.style.display = 'none';
+        for (var i = 0; i < sel.options.length; i++) {
+          var o = sel.options[i];
+          if (o.value === '') continue;
+          var d = document.createElement('div');
+          d.className = 'dd-opt';
+          d.setAttribute('role', 'option');
+          d.setAttribute('data-value', o.value);
+          d.textContent = o.textContent.trim();
+          panel.appendChild(d);
+        }
+        wrap.appendChild(btn);
+        wrap.appendChild(panel);
+        sync(wrap);
+        var hi = -1;
+        function opts() { return panel.querySelectorAll('.dd-opt'); }
+        function setHi(n) {
+          var list = opts();
+          if (!list.length) return;
+          hi = ((n % list.length) + list.length) % list.length;
+          for (var j = 0; j < list.length; j++) list[j].classList.toggle('hi', j === hi);
+          if (list[hi].scrollIntoView) list[hi].scrollIntoView({ block: 'nearest' });
+        }
+        function open() {
+          closeOpen();
+          panel.style.display = '';
+          wrap.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          openWrap = wrap;
+          var list = opts();
+          hi = -1;
+          for (var j = 0; j < list.length; j++) {
+            // Clear first: open() used to only ADD .hi to the selected row,
+            // so every row ever chosen kept .hi forever and all of them
+            // turned lime after choosing a few different options.
+            list[j].classList.remove('hi');
+            if (list[j].getAttribute('data-value') === sel.value) { hi = j; }
+          }
+          if (hi >= 0) list[hi].classList.add('hi');
+          // Flip the panel upward when it would cover a primary button
+          // below it (the lime button's edge peeking out under the panel
+          // looks like a stray green bar), or run off the viewport bottom.
+          // Never flip if the panel would run off the top instead.
+          var pr = panel.getBoundingClientRect();
+          var flip = pr.bottom > (window.innerHeight || 0) - 8;
+          if (!flip) {
+            var scope = wrap.closest('form') || document;
+            var btns = scope.querySelectorAll('.btn');
+            for (var b = 0; b < btns.length; b++) {
+              var br = btns[b].getBoundingClientRect();
+              if (br.top < pr.bottom && br.bottom > pr.top && br.left < pr.right && br.right > pr.left) { flip = true; break; }
+            }
+          }
+          if (flip && btn.getBoundingClientRect().top - pr.height - 6 < 0) flip = false;
+          wrap.classList.toggle('up', flip);
+        }
+        function close() {
+          panel.style.display = 'none';
+          wrap.classList.remove('open');
+          wrap.classList.remove('up');
+          btn.setAttribute('aria-expanded', 'false');
+          if (openWrap === wrap) openWrap = null;
+          var list = opts();
+          for (var j = 0; j < list.length; j++) list[j].classList.remove('hi');
+          hi = -1;
+        }
+        function choose(el) {
+          // Tap the already-chosen option again to clear it (back to the
+          // placeholder). The change event re-runs the form logic, so for
+          // Lead source the form leaves lead mode and shows all fields.
+          // Only dropdowns with an empty option can be cleared (Lead source,
+          // platform, coach); payment has no empty option, so re-tapping
+          // its selected option just closes the panel.
+          var v = el.getAttribute('data-value');
+          var canClear = !!sel.querySelector('option[value=""]');
+          var next = (canClear && sel.value === v) ? '' : v;
+          if (next === sel.value) { close(); btn.focus(); return; }
+          sel.value = next;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync(wrap);
+          close();
+          btn.focus();
+        }
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (panel.style.display === 'none') open(); else close();
+        });
+        panel.addEventListener('click', function (ev) {
+          var t = ev.target.closest ? ev.target.closest('.dd-opt') : null;
+          if (t) choose(t);
+        });
+        sel.addEventListener('change', function () { sync(wrap); });
+        btn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            if (panel.style.display === 'none') { open(); if (hi < 0) setHi(ev.key === 'ArrowUp' ? -1 : 0); }
+            else if (ev.key === 'ArrowDown') setHi(hi + 1);
+            else if (ev.key === 'ArrowUp') setHi(hi - 1);
+            else if (ev.key === 'Enter' || ev.key === ' ') { var list = opts(); if (hi >= 0 && list[hi]) choose(list[hi]); }
+          } else if (ev.key === 'Escape') { close(); }
+        });
+        return wrap;
+      }
+      var selects = document.querySelectorAll('select');
+      for (var s = 0; s < selects.length; s++) build(selects[s]);
+      document.addEventListener('click', function (ev) {
+        if (!ev.target.closest || !ev.target.closest('.dd')) closeOpen();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeOpen();
+      });
+      var forms = document.querySelectorAll('form');
+      for (var f = 0; f < forms.length; f++) {
+        forms[f].addEventListener('reset', function () {
+          setTimeout(function () {
+            var wraps = document.querySelectorAll('.dd');
+            for (var w = 0; w < wraps.length; w++) sync(wraps[w]);
+          }, 0);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
